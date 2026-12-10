@@ -12,7 +12,8 @@ venv/
 
 # ---------- Dữ liệu & log (không commit) ----------
 data/
-logs/
+logs/*
+!logs/.gitkeep
 
 # ---------- Weights ----------
 # YOLO tự tải yolov8n.pt khi cần; weights train ra nằm trong outputs/

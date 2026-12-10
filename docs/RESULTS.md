@@ -36,7 +36,8 @@ Lệnh: `make train-full`
 |---|---|---|---|---|---|
 | all | _chờ_ | _chờ_ | _chờ_ | _chờ_ | _chờ_ |
 
-Lệnh: `make eval-report` (in bảng theo lớp + lưu `outputs/eval/test_per_class.csv`)
+Lệnh: `make eval-report` (in bảng theo lớp + lưu `outputs/eval/vehicle_yolov8n/test_per_class.csv`)
+Lần train khác: `make eval-report NAME=v8n_img512` → `outputs/eval/v8n_img512/`
 
 ### Lưu bằng chứng của lần train
 
@@ -51,6 +52,20 @@ checksum weights, epoch tốt nhất). Weights không chép vì nặng — chỉ
 
 > Nên chạy `make save-run` **sau khi train + eval xong** và commit `docs/experiments/` lên GitHub.
 > `outputs/` và `logs/` vẫn nằm trong `.gitignore`.
+
+### Thí nghiệm nhóm (3 người còn lại)
+
+Ba thí nghiệm song song, mỗi người đổi đúng một biến so với baseline. Lệnh và cách ghi kết quả:
+[`docs/TEAM_EXPERIMENTS.md`](TEAM_EXPERIMENTS.md).
+
+| Mô hình | Pretrained | imgsz | Tham số | mAP@50 | mAP@50-95 | Thời gian |
+|---|---|---|---|---|---|---|
+| YOLOv8n (baseline) | COCO | 640 | 3,0M | _chờ_ | _chờ_ | _chờ_ |
+| YOLOv8n — TN A | COCO | 512 | 3,0M | _chờ_ | _chờ_ | _chờ_ |
+| YOLO11n — TN B | COCO | 640 | 2,6M | _chờ_ | _chờ_ | _chờ_ |
+| YOLOv8n — TN C | không | 640 | 3,0M | _chờ_ | _chờ_ | _chờ_ |
+
+Sau khi có đủ weights: `make eval-runs` chạy eval test + lưu bằng chứng cho cả 4 lần train.
 
 ## 2. CustomNet vs YOLO — UA-DETRAC (4 lớp)
 

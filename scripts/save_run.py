@@ -172,11 +172,15 @@ def main() -> int:
     best = max(rows, key=lambda r: r.get("metrics/mAP50(B)", 0.0)) if rows else None
 
     eval_summary = None
-    eval_json = ROOT / "outputs" / "eval" / "test_summary.json"
-    if eval_json.exists():
+    candidates = [
+        ROOT / "outputs" / "eval" / args.name / "test_summary.json",
+        ROOT / "outputs" / "eval" / "test_summary.json",
+    ]
+    eval_json = next((p for p in candidates if p.exists()), None)
+    if eval_json:
         eval_summary = json.loads(eval_json.read_text(encoding="utf-8"))
         shutil.copy2(eval_json, dest / "eval_test_summary.json")
-        eval_csv = ROOT / "outputs" / "eval" / "test_per_class.csv"
+        eval_csv = eval_json.parent / "test_per_class.csv"
         if eval_csv.exists():
             shutil.copy2(eval_csv, dest / "eval_test_per_class.csv")
         copied.extend(["eval_test_summary.json", "eval_test_per_class.csv"])

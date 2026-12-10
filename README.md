@@ -118,6 +118,7 @@ make save-run    # lưu bằng chứng train vào docs/experiments/
 | [`docs/DATA.md`](docs/DATA.md) | Dataset, 6 lớp, cách chia split, cảnh báo leakage |
 | [`docs/TRAINING.md`](docs/TRAINING.md) | Quy trình train, siêu tham số, thí nghiệm gợi ý |
 | [`docs/TRAINING_WALKTHROUGH.md`](docs/TRAINING_WALKTHROUGH.md) | Xem tiến độ realtime, giải thích loss/metric và cách đọc kết quả |
+| [`docs/TEAM_EXPERIMENTS.md`](docs/TEAM_EXPERIMENTS.md) | Chia việc: 3 thí nghiệm (imgsz 512, YOLO11n, from scratch) kèm lệnh và cách ghi kết quả |
 | [`docs/MODEL_CHOICE.md`](docs/MODEL_CHOICE.md) | YOLOv8n có phải CNN? Vì sao chọn nó và các cách khác đã cân nhắc |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Kiến trúc code, luồng dữ liệu, chỗ cần sửa |
 | [`docs/RESULTS.md`](docs/RESULTS.md) | Kết quả, cách đọc metric, cách tái lập |

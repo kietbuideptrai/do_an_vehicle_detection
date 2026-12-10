@@ -1,17 +1,19 @@
 PY      := .venv/bin/python
 UV      ?= uv
 DATA    := data/vehicle-detection-by9xs-3
-WEIGHTS := outputs/vehicle_yolov8n/weights/best.pt
 NAME    ?= vehicle_yolov8n
+WEIGHTS ?= outputs/$(NAME)/weights/best.pt
+RUNS    ?= vehicle_yolov8n v8n_img512 yolo11n_640 v8n_scratch
 
 .DEFAULT_GOAL := help
 
 .PHONY: help setup doctor sample demo demo-input video track app \
         data data-detrac split subset train-smoke train-full watch eval-test eval export \
+        exp-512 exp-yolo11n exp-scratch eval-runs \
         test notebooks notebook-custom report clean eval-report save-run
 
 help: ## In danh sách lệnh
-	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) \
 		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
 
 # ---------------------------------------------------------------- môi trường
@@ -53,8 +55,26 @@ train-full: ## Train thật 40 epoch trên toàn dataset (CPU ~9h, nên chạy q
 train-custom: ## Train CustomNet (CNN tự viết) trên UA-DETRAC
 	$(PY) scripts/train_custom.py
 
-watch: ## Theo dõi tiến độ train realtime (results.csv + log)
-	$(PY) scripts/watch_training.py
+# ---------------------------------------------------------------- thí nghiệm nhóm
+# Mỗi người chạy MỘT lệnh, trên máy riêng (hoặc lần lượt nếu dùng chung máy).
+# Chi tiết cách ghi kết quả: docs/TEAM_EXPERIMENTS.md
+exp-512: ## [TN A] YOLOv8n @ imgsz 512 — đánh đổi tốc độ / độ chính xác
+	$(PY) -m vehicle_detection.cli train --data $(DATA)/data.yaml \
+		--epochs 40 --batch 16 --imgsz 512 --name v8n_img512 \
+		--patience 15 --workers 4
+
+exp-yolo11n: ## [TN B] YOLO11n @ 640 — so sánh kiến trúc với YOLOv8n
+	$(PY) -m vehicle_detection.cli train --data $(DATA)/data.yaml \
+		--model yolo11n.pt --epochs 40 --batch 16 --imgsz 640 \
+		--name yolo11n_640 --patience 15 --workers 4
+
+exp-scratch: ## [TN C] YOLOv8n từ đầu, không pretrained — đo giá trị transfer learning
+	$(PY) -m vehicle_detection.cli train --data $(DATA)/data.yaml \
+		--model yolov8n.yaml --epochs 40 --batch 16 --imgsz 640 \
+		--name v8n_scratch --patience 15 --workers 4
+
+watch: ## Theo dõi tiến độ train realtime (NAME=<run> để xem lần train khác)
+	$(PY) scripts/watch_training.py $(if $(filter command line,$(origin NAME)),--name $(NAME))
 
 # ---------------------------------------------------------------- đánh giá
 eval-test: ## Đánh giá weights mới nhất trên tập test
@@ -63,8 +83,20 @@ eval-test: ## Đánh giá weights mới nhất trên tập test
 eval: ## Đánh giá trên tập val
 	$(PY) -m vehicle_detection.cli eval --split val
 
-eval-report: ## Đánh giá test + xuất CSV/JSON metric theo lớp vào outputs/eval/
-	$(PY) scripts/eval_report.py --split test
+eval-report: ## Đánh giá test + xuất CSV/JSON metric theo lớp vào outputs/eval/<run>/
+	$(PY) scripts/eval_report.py --split test --weights $(WEIGHTS)
+
+eval-runs: ## Eval + lưu bằng chứng cho mọi lần train đã có weights (dùng khi tổng hợp báo cáo)
+	@for run in $(RUNS); do \
+		if [ -f outputs/$$run/weights/best.pt ]; then \
+			echo "== $$run =="; \
+			$(PY) scripts/eval_report.py --split test \
+				--weights outputs/$$run/weights/best.pt || exit 1; \
+			$(PY) scripts/save_run.py --name $$run --force || exit 1; \
+		else \
+			echo "== $$run: chưa có best.pt, bỏ qua =="; \
+		fi; \
+	done
 
 save-run: ## Lưu bằng chứng train (CSV, log sạch, biểu đồ) vào docs/experiments/
 	$(PY) scripts/save_run.py --name $(NAME) --force

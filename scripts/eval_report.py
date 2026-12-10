@@ -27,6 +27,16 @@ from ultralytics import YOLO  # noqa: E402
 from vehicle_detection.config import CONFIG  # noqa: E402
 
 
+def infer_run_name(weights: str) -> str:
+    """Lấy tên lần train từ đường dẫn weights (outputs/<tên>/weights/best.pt)."""
+    parts = Path(weights).parts
+    if "outputs" in parts:
+        idx = parts.index("outputs")
+        if idx + 1 < len(parts):
+            return parts[idx + 1]
+    return Path(weights).stem
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Đánh giá YOLO và xuất metric theo lớp")
     parser.add_argument("--weights", default="auto")
@@ -34,14 +44,21 @@ def main() -> int:
     parser.add_argument("--split", default="test", choices=["train", "val", "test"])
     parser.add_argument("--imgsz", type=int, default=CONFIG.imgsz)
     parser.add_argument("--device", default=CONFIG.device)
-    parser.add_argument("--out", default=str(CONFIG.output_dir / "eval"))
+    parser.add_argument(
+        "--out",
+        default=None,
+        help="Thư mục lưu kết quả (mặc định: outputs/eval/<tên lần train>)",
+    )
     args = parser.parse_args()
 
     data_yaml = CONFIG.find_data_yaml(args.data)
     weights = CONFIG.resolve_weights(args.weights)
+    run_name = infer_run_name(weights)
+    out_dir = Path(args.out).expanduser() if args.out else CONFIG.output_dir / "eval" / run_name
     print(f"Weights : {weights}")
     print(f"Data    : {data_yaml}")
     print(f"Split   : {args.split}")
+    print(f"Run     : {run_name} -> {out_dir}")
 
     model = YOLO(weights)
     metrics = model.val(
@@ -49,7 +66,7 @@ def main() -> int:
         split=args.split,
         imgsz=args.imgsz,
         device=args.device,
-        project=str(Path(args.out).expanduser()),
+        project=str(out_dir),
         name=args.split,
         exist_ok=True,
     )
@@ -85,7 +102,6 @@ def main() -> int:
         "per_class": rows,
     }
 
-    out_dir = Path(args.out).expanduser()
     out_dir.mkdir(parents=True, exist_ok=True)
     csv_path = out_dir / f"{args.split}_per_class.csv"
     with csv_path.open("w", newline="", encoding="utf-8") as fh:
