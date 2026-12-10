@@ -1,0 +1,183 @@
+.venv/bin/python -m vehicle_detection.cli train \
+	--data data/vehicle-detection-by9xs-3/data.yaml \
+	--epochs 40 --batch 16 --imgsz 640 --name vehicle_yolov8n \
+	--patience 15 --workers 4
+Ultralytics 8.4.231 🚀 Python-3.12.16 torch-2.15.0+cpu CPU (AMD Ryzen 7 8845H w/ Radeon 780M Graphics)
+engine/trainer: agnostic_nms=False, amp=True, angle=1.0, augment=False, auto_augment=randaugment, batch=16, bgr=0.0, box=7.5, cache=False, cfg=None, channels_last=None, classes=None, close_mosaic=10, cls=0.5, cls_pw=0.0, cls_remap=True, compile=False, conf=None, copy_paste=0.0, copy_paste_mode=flip, cos_lr=False, cutmix=0.0, data=data/vehicle-detection-by9xs-3/data.yaml, degrees=0.0, deterministic=True, device=cpu, dfl=1.5, dgrad=0.5, dis=6.0, distill_model=None, dlam=1.0, dlog=1.0, dnn=False, dropout=0.0, dynamic=False, embed=None, epochs=40, erasing=0.4, exist_ok=False, fliplr=0.5, flipud=0.0, format=torchscript, fraction=1.0, freeze=None, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=640, iou=None, kobj=1.0, line_width=None, lr0=0.01, lrf=0.01, mask_ratio=4, max_det=None, mixup=0.0, mode=train, model=yolov8n.pt, momentum=0.937, mosaic=1.0, multi_scale=0.0, name=vehicle_yolov8n, nbs=64, nms=None, opset=None, optimize=False, optimizer=auto, overlap_mask=True, patience=15, perspective=0.0, plots=True, pose=12.0, pretrained=True, profile=False, project=<repo>_full_customnet/do_an_vehicle_detection_full_customnet/outputs, quantize=None, rect=False, resume=False, retina_masks=True, rle=1.0, save=True, save_conf=False, save_crop=False, save_dir=<repo>_full_customnet/do_an_vehicle_detection_full_customnet/outputs/vehicle_yolov8n, save_frames=False, save_json=False, save_period=-1, save_txt=False, scale=0.5, seed=0, shear=0.0, show=False, show_boxes=True, show_conf=True, show_labels=True, simplify=True, single_cls=False, source=None, split=val, stream_buffer=False, task=detect, tile=False, tile_overlap=0.2, time=None, tracker=ultralytics-tracker.yaml, translate=0.1, val=True, verbose=True, vid_stride=1, visualize=False, warmup_bias_lr=0.1, warmup_epochs=3.0, warmup_momentum=0.8, weight_decay=0.0005, workers=4, workspace=None
+Overriding model.yaml nc=80 with nc=6
+                   from  n    params  module                                       arguments
+  0                  -1  1       464  ultralytics.nn.modules.conv.Conv             [3, 16, 3, 2]
+  1                  -1  1      4672  ultralytics.nn.modules.conv.Conv             [16, 32, 3, 2]
+  2                  -1  1      7360  ultralytics.nn.modules.block.C2f             [32, 32, 1, True]
+  3                  -1  1     18560  ultralytics.nn.modules.conv.Conv             [32, 64, 3, 2]
+  4                  -1  2     49664  ultralytics.nn.modules.block.C2f             [64, 64, 2, True]
+  5                  -1  1     73984  ultralytics.nn.modules.conv.Conv             [64, 128, 3, 2]
+  6                  -1  2    197632  ultralytics.nn.modules.block.C2f             [128, 128, 2, True]
+  7                  -1  1    295424  ultralytics.nn.modules.conv.Conv             [128, 256, 3, 2]
+  8                  -1  1    460288  ultralytics.nn.modules.block.C2f             [256, 256, 1, True]
+  9                  -1  1    164608  ultralytics.nn.modules.block.SPPF            [256, 256, 5]
+ 10                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']
+ 11             [-1, 6]  1         0  ultralytics.nn.modules.conv.Concat           [1]
+ 12                  -1  1    148224  ultralytics.nn.modules.block.C2f             [384, 128, 1]
+ 13                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']
+ 14             [-1, 4]  1         0  ultralytics.nn.modules.conv.Concat           [1]
+ 15                  -1  1     37248  ultralytics.nn.modules.block.C2f             [192, 64, 1]
+ 16                  -1  1     36992  ultralytics.nn.modules.conv.Conv             [64, 64, 3, 2]
+ 17            [-1, 12]  1         0  ultralytics.nn.modules.conv.Concat           [1]
+ 18                  -1  1    123648  ultralytics.nn.modules.block.C2f             [192, 128, 1]
+ 19                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]
+ 20             [-1, 9]  1         0  ultralytics.nn.modules.conv.Concat           [1]
+ 21                  -1  1    493056  ultralytics.nn.modules.block.C2f             [384, 256, 1]
+ 22        [15, 18, 21]  1    752482  ultralytics.nn.modules.head.Detect           [6, 16, None, [64, 128, 256]]
+Model summary: 129 layers, 3,012,018 parameters, 3,012,002 gradients, 8.2 GFLOPs
+Remapped 3/6 cls head rows from pretrained weights by class name
+Transferred 355/355 items from pretrained weights
+Freezing layer 'model.22.dfl.conv.weight'
+train: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2904.7±974.9 MB/s, size: 66.9 KB)
+train: New cache created: <repo>_full_customnet/do_an_vehicle_detection_full_customnet/data/vehicle-detection-by9xs-3/train/labels.cache
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2619.3±817.2 MB/s, size: 66.4 KB)
+val: New cache created: <repo>_full_customnet/do_an_vehicle_detection_full_customnet/data/vehicle-detection-by9xs-3/val/labels.cache
+optimizer: 'optimizer=auto' found, ignoring 'lr0=0.01' and determining best 'optimizer' and 'lr0' automatically...
+optimizer: AdamW(lr=0.001, momentum=0.9) with parameter groups 57 weight(decay=0.0), 64 weight(decay=0.0005), 63 bias(decay=0.0)
+Plotting labels to <repo>_full_customnet/do_an_vehicle_detection_full_customnet/outputs/vehicle_yolov8n/labels.jpg...
+Using 7370 train, 922 val images for fraction=1.0 at imgsz=640
+Using 0 dataloader workers
+Logging results to <repo>_full_customnet/do_an_vehicle_detection_full_customnet/outputs/vehicle_yolov8n
+Starting training for 40 epochs...
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       1/40         0G      1.961      5.247      1.619        101        640: 0% ──────────── 0/461  2.1s
+                   all        922       6008      0.505       0.49      0.474      0.232
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       2/40         0G      1.636      1.498      1.357        161        640: 0% ──────────── 0/461  1.6s
+                   all        922       6008      0.595      0.524      0.543      0.275
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       3/40         0G      1.724       1.46      1.425         88        640: 0% ──────────── 0/461  1.6s
+                   all        922       6008      0.556      0.522      0.531      0.273
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       4/40         0G      1.746       1.41      1.413        168        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.565      0.566      0.568       0.28
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       5/40         0G      1.735      1.329      1.462        116        640: 0% ──────────── 0/461  1.6s
+                   all        922       6008      0.645      0.606      0.636      0.332
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       6/40         0G      1.487        1.2      1.296        132        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.655      0.582      0.622      0.328
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       7/40         0G      1.708      1.299      1.406        181        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.673      0.614      0.658      0.351
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       8/40         0G      1.522      1.086      1.311        178        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.622      0.631      0.653      0.355
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+       9/40         0G      1.557        1.1      1.281        157        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.644      0.621       0.66      0.349
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      10/40         0G      1.552      1.254       1.27        114        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.683      0.625      0.681      0.367
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      11/40         0G       1.78      1.309      1.344        144        640: 0% ──────────── 0/461  1.6s
+                   all        922       6008      0.685       0.64      0.689      0.374
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      12/40         0G      1.588       1.25      1.288        143        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.656      0.657      0.686      0.377
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      13/40         0G      1.639      1.073      1.309        139        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.674      0.653        0.7      0.386
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      14/40         0G      1.576      1.192      1.322        137        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.683      0.643        0.7      0.383
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      15/40         0G      1.532      1.019      1.271        141        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.669      0.633        0.7      0.393
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      16/40         0G      1.411      0.985        1.2        111        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.696      0.644      0.706      0.393
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      17/40         0G      1.425      1.011      1.371         98        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.687      0.681      0.717      0.398
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      18/40         0G      1.596      1.124      1.324        119        640: 0% ──────────── 0/461  1.7s
+                   all        922       6008        0.7      0.661      0.716      0.403
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      19/40         0G      1.594      1.164      1.272        132        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.691      0.683      0.721      0.407
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      20/40         0G      1.661      1.095      1.307        150        640: 0% ──────────── 0/461  1.8s
+                   all        922       6008      0.684       0.67      0.714      0.404
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      21/40         0G      1.496      1.087      1.254        175        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.725       0.65      0.726      0.412
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      22/40         0G      1.538      1.036       1.28        161        640: 0% ──────────── 0/461  1.7s
+                   all        922       6008      0.677      0.704       0.73      0.415
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      23/40         0G      1.301     0.8499      1.187        106        640: 0% ──────────── 0/461  1.3s
+                   all        922       6008      0.692       0.68      0.734      0.419
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      24/40         0G      1.425     0.9391      1.239        135        640: 0% ──────────── 0/461  1.3s
+                   all        922       6008      0.689      0.688      0.733      0.419
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      25/40         0G      1.604      1.036      1.267        215        640: 0% ──────────── 0/461  1.4s
+                   all        922       6008      0.707      0.673      0.732      0.418
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      26/40         0G       1.67      1.154      1.414        129        640: 0% ──────────── 0/461  1.4s
+                   all        922       6008      0.683      0.691      0.737      0.418
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      27/40         0G      1.611      1.091      1.261        228        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.692      0.689       0.74      0.421
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      28/40         0G      1.593      1.003      1.264        173        640: 0% ──────────── 0/461  1.6s
+                   all        922       6008        0.7      0.689       0.74      0.423
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      29/40         0G      1.502      1.053      1.229        148        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.702      0.693      0.742      0.426
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      30/40         0G      1.449     0.9522      1.202        188        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.694      0.714      0.749      0.433
+Closing dataloader mosaic
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      31/40         0G       1.35     0.7873      1.204         94        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.702      0.683      0.743      0.428
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      32/40         0G      1.516     0.9666      1.243         87        640: 0% ──────────── 0/461  1.4s
+                   all        922       6008      0.723      0.684      0.746      0.428
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      33/40         0G      1.372     0.7533      1.282         70        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.711      0.701      0.752      0.433
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      34/40         0G      1.422     0.9078      1.179         73        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.698      0.701      0.752      0.435
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      35/40         0G      1.322     0.8365      1.214         85        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.692       0.71      0.752      0.435
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      36/40         0G      1.487     0.8663      1.277         87        640: 0% ──────────── 0/461  1.4s
+                   all        922       6008      0.688      0.717      0.754      0.438
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      37/40         0G      1.718      1.009      1.366         95        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.695      0.706      0.752      0.437
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      38/40         0G      1.478      1.039      1.202         96        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.699      0.709      0.753      0.437
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      39/40         0G      1.654     0.9269      1.305        104        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008        0.7      0.711      0.753      0.437
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      40/40         0G      1.557     0.8661      1.219        102        640: 0% ──────────── 0/461  1.5s
+                   all        922       6008      0.687      0.718      0.755      0.439
+40 epochs completed in 8.255 hours.
+Optimizer stripped from <repo>_full_customnet/do_an_vehicle_detection_full_customnet/outputs/vehicle_yolov8n/weights/last.pt, 6.5MB
+Optimizer stripped from <repo>_full_customnet/do_an_vehicle_detection_full_customnet/outputs/vehicle_yolov8n/weights/best.pt, 6.5MB
+Validating <repo>_full_customnet/do_an_vehicle_detection_full_customnet/outputs/vehicle_yolov8n/weights/best.pt...
+Ultralytics 8.4.231 🚀 Python-3.12.16 torch-2.15.0+cpu CPU (AMD Ryzen 7 8845H w/ Radeon 780M Graphics)
+Model summary (fused): 73 layers, 3,133,922 parameters, 0 gradients, 8.6 GFLOPs
+                   all        922       6008      0.686      0.719      0.755      0.439
+                   bus        459        699      0.809      0.861      0.893      0.592
+                   car        686       2800       0.62      0.746      0.736      0.372
+              microbus        274        365      0.637      0.649      0.657      0.401
+             motorbike        564       1561       0.69      0.608        0.7      0.294
+            pickup-van        319        439      0.632      0.665      0.711      0.406
+                 truck        111        144      0.729      0.785      0.831       0.57
+Speed: 0.4ms preprocess, 18.8ms inference, 0.0ms loss, 0.2ms postprocess per image
+Results saved to <repo>_full_customnet/do_an_vehicle_detection_full_customnet/outputs/vehicle_yolov8n
+Xong. Weights: <repo>_full_customnet/do_an_vehicle_detection_full_customnet/outputs/vehicle_yolov8n/weights/best.pt

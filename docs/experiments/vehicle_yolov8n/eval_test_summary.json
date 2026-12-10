@@ -1,0 +1,60 @@
+{
+  "weights": "/home/buikiet/Projects/do_an_vehicle_detection_full_customnet/do_an_vehicle_detection_full_customnet/outputs/vehicle_yolov8n/weights/best.pt",
+  "split": "test",
+  "imgsz": 640,
+  "precision": 0.7036,
+  "recall": 0.7135,
+  "f1": 0.7085,
+  "map50": 0.7631,
+  "map50_95": 0.4492,
+  "per_class": [
+    {
+      "class": "bus",
+      "precision": 0.8204,
+      "recall": 0.851,
+      "f1": 0.8354,
+      "map50": 0.8876,
+      "map50_95": 0.5986
+    },
+    {
+      "class": "car",
+      "precision": 0.6515,
+      "recall": 0.7405,
+      "f1": 0.6932,
+      "map50": 0.7593,
+      "map50_95": 0.3898
+    },
+    {
+      "class": "microbus",
+      "precision": 0.6731,
+      "recall": 0.6942,
+      "f1": 0.6835,
+      "map50": 0.7303,
+      "map50_95": 0.4409
+    },
+    {
+      "class": "motorbike",
+      "precision": 0.701,
+      "recall": 0.5937,
+      "f1": 0.6429,
+      "map50": 0.7013,
+      "map50_95": 0.2956
+    },
+    {
+      "class": "pickup-van",
+      "precision": 0.6146,
+      "recall": 0.6611,
+      "f1": 0.637,
+      "map50": 0.6924,
+      "map50_95": 0.4078
+    },
+    {
+      "class": "truck",
+      "precision": 0.7612,
+      "recall": 0.7403,
+      "f1": 0.7506,
+      "map50": 0.8075,
+      "map50_95": 0.5626
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "saved_at": "2026-12-10T20:02:24",
+  "run": "vehicle_yolov8n",
+  "git_commit": "45435ee",
+  "git_dirty": true,
+  "log_source": "/home/buikiet/Projects/do_an_vehicle_detection/logs/train_full.log",
+  "environment": {
+    "python": "3.12.16",
+    "torch": "2.15.0+cpu",
+    "ultralytics": "8.4.231",
+    "platform": "Linux-7.3.8-300.fc45.x86_64-x86_64-with-glibc2.44",
+    "cpu": "AMD Ryzen 7 8845H w/ Radeon 780M Graphics",
+    "cuda_available": false
+  },
+  "epochs_done": 40,
+  "total_time_hours": 8.26,
+  "best_epoch": 40,
+  "best": {
+    "metrics/precision(B)": 0.6871,
+    "metrics/recall(B)": 0.7179,
+    "metrics/mAP50(B)": 0.7546,
+    "metrics/mAP50-95(B)": 0.4391
+  },
+  "weights": {
+    "best.pt": {
+      "size_mb": 6.21,
+      "sha256": "f34f0e749d6ad963afa458cffb4dfdd862885dbeaf89ee247846b071fdfc5b95"
+    },
+    "last.pt": {
+      "size_mb": 6.21,
+      "sha256": "43ffe30a7659819e35d750b160b6b35009d9f1c2ae19b0eff9dcd4e2ec950507"
+    }
+  },
+  "test": {
+    "weights": "/home/buikiet/Projects/do_an_vehicle_detection_full_customnet/do_an_vehicle_detection_full_customnet/outputs/vehicle_yolov8n/weights/best.pt",
+    "split": "test",
+    "imgsz": 640,
+    "precision": 0.7036,
+    "recall": 0.7135,
+    "f1": 0.7085,
+    "map50": 0.7631,
+    "map50_95": 0.4492,
+    "per_class": [
+      {
+        "class": "bus",
+        "precision": 0.8204,
+        "recall": 0.851,
+        "f1": 0.8354,
+        "map50": 0.8876,
+        "map50_95": 0.5986
+      },
+      {
+        "class": "car",
+        "precision": 0.6515,
+        "recall": 0.7405,
+        "f1": 0.6932,
+        "map50": 0.7593,
+        "map50_95": 0.3898
+      },
+      {
+        "class": "microbus",
+        "precision": 0.6731,
+        "recall": 0.6942,
+        "f1": 0.6835,
+        "map50": 0.7303,
+        "map50_95": 0.4409
+      },
+      {
+        "class": "motorbike",
+        "precision": 0.701,
+        "recall": 0.5937,
+        "f1": 0.6429,
+        "map50": 0.7013,
+        "map50_95": 0.2956
+      },
+      {
+        "class": "pickup-van",
+        "precision": 0.6146,
+        "recall": 0.6611,
+        "f1": 0.637,
+        "map50": 0.6924,
+        "map50_95": 0.4078
+      },
+      {
+        "class": "truck",
+        "precision": 0.7612,
+        "recall": 0.7403,
+        "f1": 0.7506,
+        "map50": 0.8075,
+        "map50_95": 0.5626
+      }
+    ]
+  }
+}

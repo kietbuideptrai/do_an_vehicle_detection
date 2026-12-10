@@ -23,4 +23,4 @@ Mục đích:
 
 | Lần train | Ghi chú |
 |---|---|
-| _chưa có_ | chạy `make save-run` sau khi train xong |
+| `vehicle_yolov8n` | YOLOv8n, 6 lớp Roboflow, xem `docs/experiments/vehicle_yolov8n/` |
