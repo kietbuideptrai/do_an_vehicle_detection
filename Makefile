@@ -6,7 +6,7 @@ WEIGHTS := outputs/vehicle_yolov8n/weights/best.pt
 .DEFAULT_GOAL := help
 
 .PHONY: help setup doctor sample demo demo-input video track app \
-        data split subset train-smoke train-full eval-test eval export \
+        data data-detrac split subset train-smoke train-full eval-test eval export \
         test notebooks notebook-custom report clean eval-report
 
 help: ## In danh sách lệnh
@@ -28,6 +28,9 @@ doctor: ## Kiểm tra môi trường, dataset và weights
 # ---------------------------------------------------------------- dữ liệu
 data: ## Tải dataset Roboflow (cần ROBOFLOW_API_KEY trong .env)
 	$(PY) -m vehicle_detection.cli download-data
+
+data-detrac: ## Tải + chuẩn hoá UA-DETRAC (cho CustomNet, vài GB)
+	$(PY) scripts/prepare_data.py
 
 split: ## Chia dataset Roboflow thành train/val/test (stratified)
 	$(PY) scripts/split_dataset.py

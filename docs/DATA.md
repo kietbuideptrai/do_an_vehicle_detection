@@ -93,7 +93,7 @@ data/
 Nguồn: <https://huggingface.co/datasets/thundarstrom/traffic-vehicle-detection> — ảnh CCTV giao thông, 4 lớp `car`, `bus`, `truck`, `van`.
 
 ```bash
-python scripts/prepare_data.py
+make data-detrac    # hoặc: python scripts/prepare_data.py
 ```
 
 Script tải và chuẩn hoá về `data/ua-detrac/{images,labels}/{train,val,test}` + `data.yaml`.
