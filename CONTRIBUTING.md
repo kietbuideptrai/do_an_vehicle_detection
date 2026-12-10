@@ -8,7 +8,7 @@ Repo dùng cho cả nhóm cùng train và cùng viết báo cáo. Mục tiêu: m
 git clone <repo-url>
 cd <repo>
 cp .env.example .env      # điền ROBOFLOW_API_KEY (mỗi người dùng key riêng)
-make setup
+make setup          # hoặc make setup-gpu nếu có GPU NVIDIA
 make doctor
 ```
 
@@ -24,7 +24,7 @@ Nếu chưa có key, vẫn chạy được `make demo` để làm quen.
 | `outputs/` | weights + kết quả sinh ra, mỗi máy khác nhau |
 | `.venv/` | phụ thuộc máy, mỗi người tự tạo |
 | `.env` | **chứa API key** |
-| `*.pt`, `*.onnx` | weights (trừ `customnet_ua_detrac/*.pt`) |
+| `*.pt`, `*.onnx` | weights (trừ `customnet/weights/*.pt`) |
 | `logs/` | log train |
 
 `.gitignore` đã chặn sẵn. Kiểm tra trước khi commit:
@@ -127,16 +127,16 @@ Nếu conflict ở `notebooks/*.ipynb` (rất dễ xảy ra): **không sửa tay
 make notebook-custom
 ```
 
-Sửa logic trong `scripts/custom_detector.py` rồi sinh lại.
+Sửa logic trong `customnet/custom_detector.py` rồi sinh lại.
 
 ## 8. Chia việc gợi ý
 
 | Mảng | File phụ trách |
 |---|---|
 | Dataset & split | `scripts/split_dataset.py`, `docs/DATA.md` |
-| Train & tinh chỉnh | `src/vehicle_detection/cli.py`, `docs/TRAINING.md` |
-| CustomNet | `scripts/custom_detector.py`, `customnet_ua_detrac/` |
-| Demo & app | `src/vehicle_detection/detector.py`, `app.py` |
+| Train & tinh chỉnh | `src/vehicle_detection/cli.py`, `yolov8/` |
+| CustomNet | `customnet/custom_detector.py`, `customnet/` |
+| Demo & app | `src/vehicle_detection/detector.py`, `src/vehicle_detection/app.py` |
 | Báo cáo | `notebooks/`, `docs/RESULTS.md` |
 
-Kế hoạch 6 tuần chi tiết: [`docs/CNN_FROM_SCRATCH_PLAN.md`](docs/CNN_FROM_SCRATCH_PLAN.md).
+Chia thí nghiệm cụ thể: [`experiments/README.md`](experiments/README.md).

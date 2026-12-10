@@ -125,7 +125,7 @@ Tiếp theo: [`TRAINING.md`](TRAINING.md).
 | `ensurepip is not available` (Linux) | `sudo apt install python3-venv` |
 | pip không có wheel `torch` | Đang dùng Python 3.13+ → tạo lại venv với 3.12 |
 | `CUDA out of memory` | Giảm `--batch` (16 → 8 → 4) |
-| Train rất chậm | Bình thường trên CPU. Xem `docs/TRAINING.md` mục "Chạy trên CPU" |
+| Train rất chậm | Bình thường trên CPU. Xem `yolov8/TRAINING.md` mục "Chạy trên CPU" |
 | Không phát hiện box nào | Hạ `--conf` xuống 0.15; ảnh quá mờ/nhỏ cũng khó |
 | `make video` lỗi ffmpeg | `sudo dnf install ffmpeg` / `sudo apt install ffmpeg` |
 

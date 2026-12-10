@@ -22,14 +22,14 @@ from custom_net import CLASS_NAMES, load_model, predict_image, load_image
 
 def main() -> int:
     here = Path(__file__).resolve().parent
-    weights = here / "CustomNet_UA-DETRAC_best.pt"
+    weights = here / "weights" / "CustomNet_UA-DETRAC_best.pt"
 
     print("Python :", sys.version.split()[0])
     print("PyTorch:", torch.__version__)
     print("CUDA   :", torch.cuda.is_available())
 
     if not weights.exists():
-        print(f"\n[LỖI] Không thấy {weights.name} cạnh check_model.py")
+        print(f"\n[LỖI] Không thấy {weights}")
         return 1
 
     device = "cuda" if torch.cuda.is_available() else "cpu"

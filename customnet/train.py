@@ -1,10 +1,10 @@
 """Huấn luyện CustomNet from scratch từ dòng lệnh.
 
 Ví dụ:
-    python scripts/train_custom.py --epochs 40 --batch 8 --width 32 64 128 192
+    python customnet/train.py --epochs 40 --batch 8 --width 32 64 128 192
 
 Trọng số và log được lưu vào outputs/custom/customnet/.
-Cần dataset UA-DETRAC trước: `python scripts/prepare_data.py`.
+Cần dataset UA-DETRAC trước: `python customnet/prepare_data.py`.
 """
 
 from __future__ import annotations

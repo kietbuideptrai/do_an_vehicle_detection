@@ -573,7 +573,7 @@ def train_model(
     if len(train_ds) == 0:
         raise RuntimeError(
             "Không thấy dữ liệu UA-DETRAC trong data/ua-detrac. "
-            "Chạy `python scripts/prepare_data.py` trước."
+            "Chạy `python customnet/prepare_data.py` trước."
         )
     train_loader = DataLoader(
         train_ds, batch_size=batch_size, shuffle=True, num_workers=0,

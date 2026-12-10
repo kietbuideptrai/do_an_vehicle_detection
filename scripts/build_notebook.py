@@ -125,7 +125,7 @@ md(
 - 4 lớp phương tiện phổ biến: `car`, `bus`, `truck`, `van` (bám sát mục tiêu đếm/loại phương tiện).
 - Nhãn đã ở định dạng YOLO nên không cần chuyển đổi thủ công.
 
-**Hai điểm cần xử lý (đã làm trong `scripts/prepare_data.py`):**
+**Hai điểm cần xử lý (đã làm trong `customnet/prepare_data.py`):**
 1. Repo gốc ghi `names: [car, bus, truck, van]` nhưng nhãn thực tế đánh số `0=bus, 1=car, 2=truck, 3=van` (phân bố lớp khớp README: car ≈ 82.5%). Script đánh lại số cho khớp tên lớp.
 2. Ảnh train có nhiều bản **augment của cùng một frame gốc** (`..._jpg.rf.<hash>.jpg`). Nếu chia train/val ngẫu nhiên theo file sẽ bị **rò rỉ dữ liệu**; script chia theo **frame gốc**.
 """
@@ -135,8 +135,8 @@ code(
     r"""
 # Tải dữ liệu nếu chưa có (idempotent, có thể chạy lại)
 if not DATA_YAML.exists():
-    print("Chưa có dữ liệu -> chạy scripts/prepare_data.py ...")
-    subprocess.run([sys.executable, str(ROOT / "scripts" / "prepare_data.py")], check=True)
+    print("Chưa có dữ liệu -> chạy customnet/prepare_data.py ...")
+    subprocess.run([sys.executable, str(ROOT / "customnet" / "prepare_data.py")], check=True)
 
 # Thống kê dataset
 import re
@@ -653,17 +653,17 @@ md(
 ## 5. Cách tái lập
 
 ```bash
-# 1) Môi trường (Python 3.12, Windows)
-python -m venv .venv312
-.venv312\Scripts\python -m pip install -r requirements-win.txt
+# 1) Môi trường (Python 3.12)
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
 
 # 2) Dữ liệu UA-DETRAC
-.venv312\Scripts\python scripts/prepare_data.py
+.venv/bin/python customnet/prepare_data.py
 
 # 3) Sinh notebook, execute (giữ output), xuất PDF
-.venv312\Scripts\python scripts/build_notebook.py
-.venv312\Scripts\python -m jupyter nbconvert --to notebook --execute --inplace notebooks/vehicle_detection_compare.ipynb
-.venv312\Scripts\python scripts/export_pdf.py notebooks/vehicle_detection_compare.ipynb
+.venv/bin/python scripts/build_notebook.py
+.venv/bin/python -m jupyter nbconvert --to notebook --execute --inplace notebooks/vehicle_detection_compare.ipynb
+.venv/bin/python scripts/export_pdf.py notebooks/vehicle_detection_compare.ipynb
 ```
 
 Kết quả: `outputs/compare/` (weights, biểu đồ, CSV, JSON) và báo cáo PDF.

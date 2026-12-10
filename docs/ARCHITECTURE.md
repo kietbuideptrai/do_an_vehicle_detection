@@ -1,8 +1,21 @@
 # Kiến trúc code
 
-Mục tiêu: đủ gọn để đọc hết trong 30 phút, nhưng tách bạch rõ để sửa từng phần.
+Mục tiêu: đủ gọn để đọc hết trong 30 phút, tách bạch để sửa từng phần.
 
-## Bản đồ module
+## Cấu trúc tổng
+
+```text
+src/vehicle_detection/   thư viện dùng chung: config, detector, CLI, app
+yolov8/                  nhánh YOLOv8: eval, watch, save-run + tài liệu train
+customnet/               nhánh CNN tự train: model, train, predict, weights, kết quả
+experiments/             khung làm việc của 3 thành viên (A/B/C)
+scripts/                 hạ tầng dùng chung: setup dữ liệu, split, doctor, build notebook
+tests/                   unit test
+docs/                    tài liệu chung: setup, data, kết quả, thuyết trình
+data/ outputs/ logs/     dữ liệu, kết quả, log (không commit)
+```
+
+## Thư viện dùng chung
 
 ```text
 src/vehicle_detection/
@@ -27,87 +40,87 @@ cli.py ──► detector.py ──► config.py
 
 `config.py` không import module nào khác trong package → sửa nó không làm hỏng chỗ khác.
 
-## Luồng dữ liệu khi suy luận
+## Luồng suy luận
 
 ```text
 ảnh/video
-   │
    ▼
 VehicleDetector.__init__           config.resolve_weights("auto")
    │                                └─ outputs/vehicle_yolov8n/weights/best.pt
    │                                   nếu chưa có → "yolov8n.pt" (COCO)
    ▼
 model.predict(...)                 Ultralytics trả Results
-   │
    ▼
 detections_from_result()           → list[Detection(class_name, conf, bbox, track_id)
-   │                                  COCO fallback: map id COCO → 6 lớp của đề tài
    ▼
 draw_detections()                  vẽ box + nhãn lên ảnh BGR
-   │
    ▼
-DetectionResult(annotated, detections, counts).payload()  → dict để in/JSON
+DetectionResult(...).payload()     → dict để in/JSON
 ```
 
-`uses_coco_fallback` được bật khi model có các lớp đặc trưng COCO (`person`, `bicycle`, `stop sign`). Nhờ vậy có thể demo ngay bằng YOLOv8n COCO dù chưa train.
+`uses_coco_fallback` bật khi model có lớp đặc trưng COCO, nhờ vậy demo được ngay trước khi train.
 
-## Mỗi file làm gì
-
-| File | Trách nhiệm | Muốn sửa gì thì vào đây |
-|---|---|---|
-| `config.py` | Nguồn sự thật duy nhất cho đường dẫn, tên lớp, ngưỡng | đổi số lớp, màu box, đường dẫn data/output |
-| `detector.py` | Toàn bộ phần "model → box" | đổi cách vẽ, thêm model mới, đổi logic lọc lớp |
-| `dataset.py` | Tải Roboflow, tạo subset stratified | đổi cách lấy dữ liệu nhỏ để train thử |
-| `cli.py` | Parse tham số, gọi hàm | thêm lệnh mới |
-| `app.py` | Giao diện | thêm tab, đổi slider |
-| `video_io.py` | Chuyển codec video | đổi chất lượng video ra |
-
-## Vòng đời một lần train
+## Vòng đời một lần train YOLO
 
 ```text
 make train-full
  └─ python -m vehicle_detection.cli train ...
-     └─ cmd_train()
-         ├─ CONFIG.find_data_yaml(None)  → data/vehicle-detection-by9xs-3/data.yaml
-         ├─ YOLO("yolov8n.pt")           → tải/nạp weights COCO
-         └─ model.train(epochs=40, ...)
-             └─ outputs/vehicle_yolov8n/  (Ultralytics tự ghi)
+     ├─ CONFIG.find_data_yaml(None)  → data/vehicle-detection-by9xs-3/data.yaml
+     ├─ YOLO("yolov8n.pt")           → nạp weights COCO
+     └─ model.train(...)             → outputs/vehicle_yolov8n/ (Ultralytics tự ghi)
 ```
 
-Sau khi train, `config.trained_weights` trỏ đúng file `best.pt` đó, nên **mọi lệnh demo/eval tự dùng weights mới** mà không cần truyền đường dẫn.
+Sau khi train, `config.trained_weights` trỏ đúng `best.pt`, nên demo/eval tự dùng weights mới.
 
-## Scripts
+## Nhánh YOLOv8 (`yolov8/`)
+
+| File | Vai trò |
+|---|---|
+| `eval.py` | Đánh giá test, xuất metric theo lớp (CSV/JSON) |
+| `watch.py` | Dashboard tiến độ train (đọc `results.csv` + log) |
+| `save_run.py` | Lưu bằng chứng vào `docs/experiments/` |
+| `TRAINING.md` | Quy trình, siêu tham số, thí nghiệm |
+| `WALKTHROUGH.md` | Giải thích loss/metric/thanh tiến độ |
+| `MODEL_CHOICE.md` | Vì sao chọn YOLOv8n, các phương án khác |
+
+## Nhánh CustomNet (`customnet/`)
+
+```text
+customnet/
+├── custom_net.py       # kiến trúc + suy luận (bản gọn, không cần Ultralytics)
+├── custom_detector.py  # dataset, loss, train, mAP (nguồn sinh notebook)
+├── train.py            # CLI huấn luyện
+├── prepare_data.py     # tải + chuẩn hoá UA-DETRAC
+├── predict.py          # CLI dự đoán ảnh/thư mục
+├── check_model.py      # kiểm tra weights + chạy thử
+├── weights/            # CustomNet_UA-DETRAC_best.pt
+├── samples/ results/   # ảnh mẫu, metric
+└── run_demo.sh|.bat    # chạy demo độc lập
+```
+
+`custom_net.py` và `custom_detector.py` **cố ý trùng phần kiến trúc**: bản `custom_net.py` chỉ đủ
+để suy luận, bản `custom_detector.py` có thêm dataset/loss/train. Sửa mạng phải sửa **cả hai**.
+
+## Scripts dùng chung
 
 | Script | Vai trò |
 |---|---|
-| `doctor.py` | Kiểm tra môi trường, dataset, weights (chạy đầu tiên khi có lỗi) |
-| `split_dataset.py` | Chia dataset Roboflow thành train/val/test stratified |
-| `prepare_data.py` | Tải + chuẩn hoá UA-DETRAC (remap nhãn, chia theo frame gốc) |
+| `doctor.py` | Kiểm tra môi trường, dataset, weights |
+| `split_dataset.py` | Chia dataset Roboflow stratified train/val/test |
 | `download_sample.py` | Tải ảnh mẫu để demo |
-| `custom_detector.py` | Toàn bộ CustomNet: dataset, model, loss, mAP, train |
-| `train_custom.py` | CLI train CustomNet |
 | `build_notebook.py` | Sinh notebook so sánh YOLOv8n vs YOLO11n |
-| `build_custom_notebook.py` | Sinh notebook CustomNet |
+| `build_custom_notebook.py` | Sinh notebook CustomNet từ `customnet/custom_detector.py` |
 | `export_pdf.py` | Xuất notebook đã execute thành PDF |
 
-> `build_*.py` sinh notebook bằng cách tách `scripts/custom_detector.py` theo dấu `# %%`. Sửa logic trong script, chạy lại `make notebook-custom` là notebook cập nhật theo — không sửa tay trong `.ipynb`.
+> `build_*.py` tách source theo marker `# %%`. Sửa logic trong script nguồn rồi chạy lại
+> `make notebook-custom` — không sửa tay file `.ipynb`.
 
-## Gói CustomNet (`customnet_ua_detrac/`)
+## Kết quả và bằng chứng
 
-Gói **độc lập** để chạy suy luận CustomNet khi không cài Ultralytics:
-
-```text
-customnet_ua_detrac/
-├── custom_net.py       # CHỈ phần suy luận (kiến trúc + decode + vẽ)
-├── predict.py          # CLI dự đoán ảnh/thư mục
-├── check_model.py      # tự kiểm tra môi trường + nạp weights
-├── CustomNet_UA-DETRAC_best.pt
-├── samples/            # 3 ảnh test UA-DETRAC
-├── results/            # metrics test
-└── run_demo.sh|.bat    # cài + chạy tự động
-```
-
-`custom_net.py` và `scripts/custom_detector.py` **cố ý trùng một phần**: gói kia chỉ chứa phần cần cho suy luận (nhẹ, không cần torchvision.ops), còn `custom_detector.py` chứa cả dataset/loss/train. Nếu sửa kiến trúc mạng, phải sửa **cả hai**.
+- `outputs/` — weights, log, biểu đồ đầy đủ (không commit).
+- `docs/experiments/<tên>/` — bản nhỏ, commit được, sinh bởi `make save-run`.
+- `docs/RESULTS.md` — bảng số liệu chính thức dùng trong báo cáo.
+- `experiments/A_*/`, `B_*/`, `C_*/` — nơi mỗi thành viên ghi kết quả thí nghiệm của mình.
 
 ## Quy ước code
 
@@ -117,8 +130,9 @@ customnet_ua_detrac/
 - Không hard-code đường dẫn tuyệt đối — luôn qua `CONFIG` hoặc `ROOT`
 - Mọi thay đổi hành vi phải thêm/sửa test trong `tests/`
 
-## Thêm một lớp mới (ví dụ dataset khác có thêm `xe_tai_nang`)
+## Thêm một lớp mới
 
-1. `src/vehicle_detection/config.py`: thêm vào `CLASS_NAMES` **đúng vị trí** theo `data.yaml`, thêm màu trong `CLASS_COLORS`
-2. Chạy `make test` — `tests/test_config.py` sẽ nhắc nếu quên màu
+1. `src/vehicle_detection/config.py`: thêm vào `CLASS_NAMES` **đúng vị trí** trong `data.yaml`,
+   thêm màu trong `CLASS_COLORS`
+2. Chạy `make test` — `tests/test_config.py` nhắc nếu quên màu
 3. Không cần sửa `detector.py` (nó đọc tên lớp từ model)

@@ -36,7 +36,7 @@ IMG_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 def parse_args() -> argparse.Namespace:
     here = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description="CustomNet inference (UA-DETRAC, 4 classes)")
-    parser.add_argument("--weights", default=str(here / "CustomNet_UA-DETRAC_best.pt"),
+    parser.add_argument("--weights", default=str(here / "weights" / "CustomNet_UA-DETRAC_best.pt"),
                         help="Đường dẫn file .pt của CustomNet")
     parser.add_argument("--source", required=True,
                         help="Ảnh hoặc thư mục ảnh cần dự đoán")
@@ -83,7 +83,7 @@ def main() -> None:
     if not weights.exists():
         raise SystemExit(
             f"Không thấy file trọng số: {weights}\n"
-            "Hãy để CustomNet_UA-DETRAC_best.pt cùng thư mục với predict.py, "
+            "Mặc định là customnet/weights/CustomNet_UA-DETRAC_best.pt; "
             "hoặc truyền --weights /duong/dan/best.pt"
         )
 

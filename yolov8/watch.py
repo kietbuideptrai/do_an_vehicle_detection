@@ -6,8 +6,8 @@
 
 Chạy:
     make watch                                  # theo dõi liên tục (Ctrl+C để thoát)
-    python scripts/watch_training.py --once      # xem nhanh 1 lần
-    python scripts/watch_training.py --name smoke
+    python yolov8/watch.py --once      # xem nhanh 1 lần
+    python yolov8/watch.py --name smoke
 """
 
 from __future__ import annotations

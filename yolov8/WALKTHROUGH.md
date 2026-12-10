@@ -27,7 +27,7 @@ Log       : logs/train_full.log
 Đang chạy : epoch 4/40 — 73% (339/461 batch), 1.6 s/batch, epoch này đã chạy 8:44, còn ~3:20
 ```
 
-Lấy một ảnh chụp rồi thoát: `python scripts/watch_training.py --once`.
+Lấy một ảnh chụp rồi thoát: `python yolov8/watch.py --once`.
 
 > Script chỉ đọc file, **không can thiệp** vào tiến trình train, nên mở bao nhiêu cửa sổ cũng được.
 

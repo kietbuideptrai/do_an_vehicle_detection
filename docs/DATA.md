@@ -63,7 +63,7 @@ python scripts/split_dataset.py --ratios 0.7,0.15,0.15 --seed 42
 
 Dataset gốc gồm ảnh cắt từ các **video** giao thông. Roboflow không cung cấp thông tin ảnh nào thuộc video nào, nên cách chia ngẫu nhiên của repo **có thể** đưa hai frame gần nhau của cùng một video vào cả train và test → điểm test bị lạc quan hơn thực tế.
 
-Đây là hạn chế cần ghi rõ trong báo cáo. Với UA-DETRAC (bộ còn lại), repo chia theo *frame gốc* để tránh đúng vấn đề này — xem `scripts/prepare_data.py`.
+Đây là hạn chế cần ghi rõ trong báo cáo. Với UA-DETRAC (bộ còn lại), repo chia theo *frame gốc* để tránh đúng vấn đề này — xem `customnet/prepare_data.py`.
 
 ### Tải lại dataset
 
@@ -93,7 +93,7 @@ data/
 Nguồn: <https://huggingface.co/datasets/thundarstrom/traffic-vehicle-detection> — ảnh CCTV giao thông, 4 lớp `car`, `bus`, `truck`, `van`.
 
 ```bash
-make data-detrac    # hoặc: python scripts/prepare_data.py
+make data-detrac    # hoặc: python customnet/prepare_data.py
 ```
 
 Script tải và chuẩn hoá về `data/ua-detrac/{images,labels}/{train,val,test}` + `data.yaml`.

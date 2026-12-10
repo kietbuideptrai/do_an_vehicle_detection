@@ -33,6 +33,17 @@ Ba thí nghiệm tạo thành một thiết kế so sánh có kiểm soát:
 Không chọn YOLOv8m: 25,9M tham số / 78,9 GFLOPs, batch 8 đã sát 4 GB VRAM và chậm gấp ~3 lần
 YOLOv8s — không kịp tiến độ đồ án.
 
+## Khung làm việc của từng người
+
+| Người | Thư mục | Nội dung có sẵn |
+|---|---|---|
+| A | [`A_yolov8s/`](A_yolov8s/) | README (mục tiêu, bảng kết quả trống, checklist) + `run.sh` |
+| B | [`B_yolo11s/`](B_yolo11s/) | như trên, cho YOLO11s |
+| C | [`C_scratch/`](C_scratch/) | như trên, cho from-scratch |
+
+Mỗi người chỉ cần: mở README trong thư mục của mình → chạy `run.sh` → điền bảng → commit.
+Kết quả thô (args, metric, biểu đồ) do `make save-run` tự lưu vào `docs/experiments/<tên>/`.
+
 ## 2. Cài đặt trên máy GPU
 
 ```bash
@@ -58,9 +69,12 @@ make data && make split     # hoặc copy thư mục data/ từ máy bạn sang
 ```bash
 # 1. Smoke test trên GPU: xác nhận pipeline + CUDA hoạt động
 make train-smoke
-python scripts/watch_training.py --name smoke --once
+python yolov8/watch.py --name smoke --once
 
-# 2. Chạy thí nghiệm được giao, ghi log
+# 2. Chạy thí nghiệm được giao (cách nhanh nhất: dùng run.sh có sẵn)
+bash experiments/A_yolov8s/run.sh
+
+# hoặc chạy tay:
 nohup make exp-v8s > logs/train_v8s_640.log 2>&1 &
 make watch NAME=v8s_640
 
@@ -157,7 +171,7 @@ thí nghiệm mất ý nghĩa.
 > Cột "Thời gian" giữa CPU và GPU **không so sánh được** — chỉ dùng để mô tả chi phí.
 > So sánh chính là mAP@50 / mAP@50-95.
 
-Bảng CustomNet/UA-DETRAC đã có ở [`RESULTS.md`](RESULTS.md) mục 2 — **không trộn** vào bảng trên
+Bảng CustomNet/UA-DETRAC đã có ở [`RESULTS.md`](../docs/RESULTS.md) mục 2 — **không trộn** vào bảng trên
 vì khác dataset và khác số lớp.
 
 ## 6. Mẫu viết phần thí nghiệm (mỗi người ~1 trang)

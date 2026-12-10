@@ -9,7 +9,7 @@ Nguồn: https://huggingface.co/datasets/thundarstrom/traffic-vehicle-detection
 - Ảnh train gồm nhiều bản augment của cùng một frame gốc (hậu tố `_jpg.rf.<hash>`),
   nên khi chia train/val phải chia theo *frame gốc* để tránh rò rỉ dữ liệu.
 
-Chạy:  python scripts/prepare_data.py
+Chạy:  python customnet/prepare_data.py
 Kết quả: data/ua-detrac/{images,labels}/{train,val,test} + data/ua-detrac/data.yaml
 """
 

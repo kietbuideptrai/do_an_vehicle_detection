@@ -10,7 +10,7 @@ BATCH_S ?= 8
 
 .PHONY: help setup setup-gpu doctor sample demo demo-input video track app \
         data data-detrac split subset train-smoke train-full watch eval-test eval export \
-        exp-v8s exp-yolo11s exp-scratch eval-runs \
+        exp-v8s exp-yolo11s exp-scratch eval-runs custom-demo \
         test notebooks notebook-custom report clean eval-report save-run
 
 help: ## In danh sách lệnh
@@ -42,7 +42,7 @@ data: ## Tải dataset Roboflow (cần ROBOFLOW_API_KEY trong .env)
 	$(PY) -m vehicle_detection.cli download-data
 
 data-detrac: ## Tải + chuẩn hoá UA-DETRAC (cho CustomNet, vài GB)
-	$(PY) scripts/prepare_data.py
+	$(PY) customnet/prepare_data.py
 
 split: ## Chia dataset Roboflow thành train/val/test (stratified)
 	$(PY) scripts/split_dataset.py
@@ -62,10 +62,10 @@ train-full: ## Train thật 40 epoch trên toàn dataset (CPU ~9h, nên chạy q
 		--patience 15 --workers 4
 
 train-custom: ## Train CustomNet (CNN tự viết) trên UA-DETRAC
-	$(PY) scripts/train_custom.py
+	$(PY) customnet/train.py
 
 # ---------------------------------------------------------------- thí nghiệm nhóm
-# Mỗi người chạy MỘT lệnh trên máy có GPU. Chi tiết: docs/TEAM_EXPERIMENTS.md
+# Mỗi người chạy MỘT lệnh trên máy có GPU. Chi tiết: experiments/README.md
 # BATCH_S=8 an toàn cho GPU 4 GB (RTX 2050); GPU ≥6 GB có thể dùng BATCH_S=16.
 exp-v8s: ## [TN A] YOLOv8s @640 — mô hình to hơn có đáng không?
 	$(PY) -m vehicle_detection.cli train --data $(DATA)/data.yaml \
@@ -83,7 +83,7 @@ exp-scratch: ## [TN C] YOLOv8n từ đầu, không pretrained — đo giá trị
 		--name v8n_scratch --patience 15 --workers 4
 
 watch: ## Theo dõi tiến độ train realtime (NAME=<run> để xem lần train khác)
-	$(PY) scripts/watch_training.py $(if $(filter command line,$(origin NAME)),--name $(NAME))
+	$(PY) yolov8/watch.py $(if $(filter command line,$(origin NAME)),--name $(NAME))
 
 # ---------------------------------------------------------------- đánh giá
 eval-test: ## Đánh giá weights mới nhất trên tập test
@@ -93,22 +93,22 @@ eval: ## Đánh giá trên tập val
 	$(PY) -m vehicle_detection.cli eval --split val
 
 eval-report: ## Đánh giá test + xuất CSV/JSON metric theo lớp vào outputs/eval/<run>/
-	$(PY) scripts/eval_report.py --split test --weights $(WEIGHTS)
+	$(PY) yolov8/eval.py --split test --weights $(WEIGHTS)
 
 eval-runs: ## Eval + lưu bằng chứng cho mọi lần train đã có weights (dùng khi tổng hợp báo cáo)
 	@for run in $(RUNS); do \
 		if [ -f outputs/$$run/weights/best.pt ]; then \
 			echo "== $$run =="; \
-			$(PY) scripts/eval_report.py --split test \
+			$(PY) yolov8/eval.py --split test \
 				--weights outputs/$$run/weights/best.pt || exit 1; \
-			$(PY) scripts/save_run.py --name $$run --force || exit 1; \
+			$(PY) yolov8/save_run.py --name $$run --force || exit 1; \
 		else \
 			echo "== $$run: chưa có best.pt, bỏ qua =="; \
 		fi; \
 	done
 
 save-run: ## Lưu bằng chứng train (CSV, log sạch, biểu đồ) vào docs/experiments/
-	$(PY) scripts/save_run.py --name $(NAME) --force
+	$(PY) yolov8/save_run.py --name $(NAME) --force
 
 export: ## Export weights sang ONNX
 	$(PY) -m vehicle_detection.cli export
@@ -119,6 +119,9 @@ sample: ## Tải ảnh mẫu về assets/
 
 demo: sample ## Chạy thử nhận dạng 1 ảnh mẫu
 	$(PY) -m vehicle_detection.cli detect --source assets/sample_traffic.jpg --save-json
+
+custom-demo: ## Chạy thử CustomNet (CNN tự train) trên ảnh mẫu
+	$(PY) customnet/predict.py --source customnet/samples --out outputs/custom_demo
 
 demo-input: sample ## Tạo video mẫu từ ảnh (cần ffmpeg)
 	ffmpeg -y -loglevel error -loop 1 -framerate 20 -i assets/sample_traffic.jpg -t 6 \

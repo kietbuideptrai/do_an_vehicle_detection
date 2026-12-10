@@ -1,8 +1,8 @@
 # Huấn luyện
 
 > Muốn xem tiến độ đang chạy và hiểu từng con số (loss, mAP, thanh tiến độ):
-> chạy `make watch` và đọc [`TRAINING_WALKTHROUGH.md`](TRAINING_WALKTHROUGH.md).
-> Chia thí nghiệm cho 4 người trong nhóm: [`TEAM_EXPERIMENTS.md`](TEAM_EXPERIMENTS.md).
+> chạy `make watch` và đọc [`WALKTHROUGH.md`](WALKTHROUGH.md).
+> Chia thí nghiệm cho 4 người trong nhóm: [`experiments/README.md`](../experiments/README.md).
 
 ## Luồng tổng quát
 

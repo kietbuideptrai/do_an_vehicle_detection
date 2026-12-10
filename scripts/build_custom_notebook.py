@@ -5,7 +5,7 @@ Cách dùng:
 
 Notebook sinh ra: notebooks/custom_detector_from_scratch.ipynb
 Toàn bộ định nghĩa (dataset, model, loss, mAP, train) lấy trực tiếp từ
-scripts/custom_detector.py và tách thành cell theo marker `# %%`.
+customnet/custom_detector.py và tách thành cell theo marker `# %%`.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from pathlib import Path
 import nbformat as nbf
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "scripts" / "custom_detector.py"
+SRC = ROOT / "customnet" / "custom_detector.py"
 OUT = ROOT / "notebooks" / "custom_detector_from_scratch.ipynb"
 
 
@@ -457,17 +457,17 @@ for p in sorted(OUT.rglob("*")):
 ## 9. Cách tái lập
 
 ```bash
-# 1) Môi trường (Python 3.12, Windows)
-python -m venv .venv312
-.venv312\\Scripts\\python -m pip install -r requirements-win.txt
+# 1) Môi trường (Python 3.12)
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
 
 # 2) Dữ liệu UA-DETRAC
-.venv312\\Scripts\\python scripts/prepare_data.py
+.venv/bin/python customnet/prepare_data.py
 
 # 3) Sinh notebook, execute (giữ output), xuất PDF
-.venv312\\Scripts\\python scripts/build_custom_notebook.py
-.venv312\\Scripts\\python -m jupyter nbconvert --to notebook --execute --inplace notebooks/custom_detector_from_scratch.ipynb
-.venv312\\Scripts\\python scripts/export_pdf.py notebooks/custom_detector_from_scratch.ipynb
+.venv/bin/python scripts/build_custom_notebook.py
+.venv/bin/python -m jupyter nbconvert --to notebook --execute --inplace notebooks/custom_detector_from_scratch.ipynb
+.venv/bin/python scripts/export_pdf.py notebooks/custom_detector_from_scratch.ipynb
 ```
 
 Trọng số: `outputs/custom/customnet/best.pt`; số liệu: `outputs/custom/*.csv|json`.

@@ -56,7 +56,7 @@ checksum weights, epoch tốt nhất). Weights không chép vì nặng — chỉ
 ### Thí nghiệm nhóm (3 người còn lại)
 
 Ba thí nghiệm song song, mỗi người đổi đúng một biến so với baseline. Lệnh và cách ghi kết quả:
-[`docs/TEAM_EXPERIMENTS.md`](TEAM_EXPERIMENTS.md).
+[`experiments/README.md`](../experiments/README.md).
 
 | Mô hình | Pretrained | imgsz | Tham số | mAP@50 | mAP@50-95 | Thời gian |
 |---|---|---|---|---|---|---|

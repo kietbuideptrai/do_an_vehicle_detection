@@ -90,14 +90,14 @@ def main() -> int:
     print("\n--- Weights ---")
     yolo_w = CONFIG.trained_weights
     print(f"  [{ok(yolo_w.exists())}] YOLOv8 đã train : {yolo_w.relative_to(ROOT)}")
-    custom_w = ROOT / "customnet_ua_detrac" / "CustomNet_UA-DETRAC_best.pt"
+    custom_w = ROOT / "customnet" / "weights" / "CustomNet_UA-DETRAC_best.pt"
     print(f"  [{ok(custom_w.exists())}] CustomNet       : {custom_w.relative_to(ROOT)}")
 
     # --- Kết luận ---
     print("\n--- Kết luận ---")
     if missing:
         print(f"  Còn thiếu thư viện: {', '.join(missing)}")
-        print("  Chạy: make setup")
+        print("  Chạy: make setup (CPU) hoặc make setup-gpu (GPU NVIDIA)")
         return 1
     if data_yaml is None:
         print("  Chưa có dataset → chạy: make data && make split")
