@@ -1,70 +1,102 @@
-PY := .venv/bin/python
-UV ?= uv
+PY      := .venv/bin/python
+UV      ?= uv
+DATA    := data/vehicle-detection-by9xs-3
+WEIGHTS := outputs/vehicle_yolov8n/weights/best.pt
 
-.PHONY: setup sample demo demo-moto demo-input video track app data subset train train-smoke train-full eval-test eval export clean
+.DEFAULT_GOAL := help
 
-setup:
-	$(UV) venv --python python3 .venv
-	$(UV) pip install --python $(PY) --index-url https://download.pytorch.org/whl/cpu "torch==2.14.1+cpu" "torchvision==0.29.2+cpu"
+.PHONY: help setup doctor sample demo demo-input video track app \
+        data split subset train-smoke train-full eval-test eval export \
+        test notebooks notebook-custom report clean
+
+help: ## In danh sách lệnh
+	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
+		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
+
+# ---------------------------------------------------------------- môi trường
+setup: ## Tạo .venv (Python 3.12) + cài torch CPU và toàn bộ thư viện
+	$(UV) venv --python 3.12 .venv
+	$(UV) pip install --python $(PY) --index-url https://download.pytorch.org/whl/cpu torch torchvision
 	$(UV) pip install --python $(PY) -r requirements.txt
-	$(UV) pip install --python $(PY) --no-deps "roboflow==1.7.4"
+	$(UV) pip install --python $(PY) pytest
 	$(UV) pip install --python $(PY) --no-deps -e .
+	@echo "\nXong. Kích hoạt bằng: source .venv/bin/activate"
 
-sample:
+doctor: ## Kiểm tra môi trường, dataset và weights
+	$(PY) scripts/doctor.py
+
+# ---------------------------------------------------------------- dữ liệu
+data: ## Tải dataset Roboflow (cần ROBOFLOW_API_KEY trong .env)
+	$(PY) -m vehicle_detection.cli download-data
+
+split: ## Chia dataset Roboflow thành train/val/test (stratified)
+	$(PY) scripts/split_dataset.py
+	@echo "data.yaml: $(DATA)/data.yaml"
+
+subset: ## Tạo subset 300/60 ảnh để train thử nhanh
+	$(PY) -m vehicle_detection.cli subset
+
+# ---------------------------------------------------------------- huấn luyện
+train-smoke: ## Train thử 3 epoch trên subset (~2 phút CPU)
+	$(PY) -m vehicle_detection.cli train --data data/subset/data.yaml \
+		--epochs 3 --batch 8 --imgsz 640 --name smoke --workers 4
+
+train-full: ## Train thật 40 epoch trên toàn dataset (CPU ~9h, nên chạy qua đêm)
+	$(PY) -m vehicle_detection.cli train --data $(DATA)/data.yaml \
+		--epochs 40 --batch 16 --imgsz 640 --name vehicle_yolov8n \
+		--patience 15 --workers 4
+
+train-custom: ## Train CustomNet (CNN tự viết) trên UA-DETRAC
+	$(PY) scripts/train_custom.py
+
+# ---------------------------------------------------------------- đánh giá
+eval-test: ## Đánh giá weights mới nhất trên tập test
+	$(PY) -m vehicle_detection.cli eval --split test
+
+eval: ## Đánh giá trên tập val
+	$(PY) -m vehicle_detection.cli eval --split val
+
+export: ## Export weights sang ONNX
+	$(PY) -m vehicle_detection.cli export
+
+# ---------------------------------------------------------------- demo
+sample: ## Tải ảnh mẫu về assets/
 	$(PY) scripts/download_sample.py
 
-demo: sample
+demo: sample ## Chạy thử nhận dạng 1 ảnh mẫu
 	$(PY) -m vehicle_detection.cli detect --source assets/sample_traffic.jpg --save-json
 
-demo-moto: sample
-	$(PY) -m vehicle_detection.cli detect --source assets/sample_motorbike.jpg --save-json
-
-demo-input: sample
+demo-input: sample ## Tạo video mẫu từ ảnh (cần ffmpeg)
 	ffmpeg -y -loglevel error -loop 1 -framerate 20 -i assets/sample_traffic.jpg -t 6 \
 		-vf "zoompan=z='min(zoom+0.0015,1.25)':d=1:s=810x1080:fps=20" \
 		-c:v mpeg4 -q:v 5 -pix_fmt yuv420p assets/demo_input.mp4
 
-video: demo-input
+video: demo-input ## Nhận dạng video headless
 	$(PY) -m vehicle_detection.cli video --source assets/demo_input.mp4 \
 		--save outputs/videos/demo_detected.mp4 --stride 2
 
-track: demo-input
+track: demo-input ## Nhận dạng video + ByteTrack (đếm xe không trùng)
 	$(PY) -m vehicle_detection.cli video --source assets/demo_input.mp4 \
 		--save outputs/videos/demo_tracked.mp4 --track
 
-app:
+app: ## Mở giao diện Gradio (http://127.0.0.1:7860)
 	$(PY) -m vehicle_detection.app
 
-data:
-	$(PY) -m vehicle_detection.cli download-data
+# ---------------------------------------------------------------- báo cáo
+notebooks: ## Sinh lại notebook so sánh YOLOv8n vs YOLO11n
+	$(PY) scripts/build_notebook.py
 
-subset:
-	$(PY) -m vehicle_detection.cli subset
+notebook-custom: ## Sinh lại notebook CustomNet
+	$(PY) scripts/build_custom_notebook.py
 
-train:
-	$(PY) -m vehicle_detection.cli train --data data/subset/data.yaml --epochs 5
+report: ## Xuất PDF từ notebook (dùng sau khi đã execute)
+	$(PY) scripts/export_pdf.py notebooks/vehicle_detection_compare.ipynb
+	$(PY) scripts/export_pdf.py notebooks/custom_detector_from_scratch.ipynb
 
-# Kiểm tra pipeline nhanh trên subset (~5 phút trên CPU)
-train-smoke:
-	$(PY) -m vehicle_detection.cli train --data data/subset/data.yaml --epochs 3 \
-		--batch 8 --imgsz 640 --name smoke
+# ---------------------------------------------------------------- khác
+test: ## Chạy unit test
+	$(PY) -m pytest -q
 
-# Train toàn bộ dataset tải từ Roboflow (CPU: ~15 phút/epoch, nên chạy qua đêm)
-train-full:
-	$(PY) -m vehicle_detection.cli train \
-		--data data/vehicle-detection-by9xs-3/data.yaml \
-		--epochs 40 --batch 16 --imgsz 640 --name vehicle_yolov8n \
-		--patience 15 --workers 4
-
-# Đánh giá trên tập test
-eval-test:
-	$(PY) -m vehicle_detection.cli eval --split test
-
-eval:
-	$(PY) -m vehicle_detection.cli eval
-
-export:
-	$(PY) -m vehicle_detection.cli export
-
-clean:
-	rm -rf outputs/* data/subset assets/sample_traffic.jpg assets/sample_motorbike.jpg assets/*.mp4
+clean: ## Xoá subset, ảnh/video mẫu và outputs sinh ra (giữ weights)
+	rm -rf data/subset assets/sample_traffic.jpg assets/sample_motorbike.jpg \
+		assets/*.mp4 outputs/images outputs/videos outputs/smoke .pytest_cache

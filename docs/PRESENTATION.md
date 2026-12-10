@@ -13,20 +13,25 @@ status: draft
 
 # Chuẩn bị PPT — Nhận dạng phương tiện
 
+> [!warning] Bản nháp, đã cập nhật theo dataset thực tế
+> Dataset export ra **6 lớp** (có thêm `pickup-van`), không phải 5 — xem
+> [`DATA.md`](DATA.md). Số liệu chính thức dùng trong slide lấy từ
+> [`RESULTS.md`](RESULTS.md). Lệnh hiện hành: `make help`.
+
 > [!info] Mục đích file này
 > Đây là bản thảo nội dung từng slide cho bài thuyết trình đồ án môn Máy học. Mỗi slide có: nội dung chính, gợi ý hình ảnh và speaker notes. Các ô `{{...}}` là chỗ cần điền số thật sau khi huấn luyện trên dataset Roboflow.
 
 ## Pitch 1 phút
 
 > [!abstract] Mở đầu có thể nói luôn
-> "Đồ án của chúng em giải bài toán nhận dạng phương tiện từ ảnh và video. Chúng em dùng dataset Roboflow `vehicle-detection-by9xs` với hơn 9.2k ảnh và 5 lớp: car, truck, bus, motorbike, microbus. Mô hình dùng YOLOv8, huấn luyện theo định dạng YOLO và demo bằng giao diện Gradio: tải ảnh, bật webcam hoặc upload video là ra bounding box và số lượng xe theo từng lớp. Hiện máy tính chỉ có CPU nên chúng em chuẩn bị hai chế độ: demo ngay với YOLOv8n COCO, và fine-tune thật trên subset nhỏ khi có API key Roboflow."
+> "Đồ án của chúng em giải bài toán nhận dạng phương tiện từ ảnh và video. Chúng em dùng dataset Roboflow `vehicle-detection-by9xs` với hơn 9.2k ảnh và 6 lớp: bus, car, microbus, motorbike, pickup-van, truck. Mô hình dùng YOLOv8, huấn luyện theo định dạng YOLO và demo bằng giao diện Gradio: tải ảnh, bật webcam hoặc upload video là ra bounding box và số lượng xe theo từng lớp. Ngoài ra nhóm còn tự viết một detector CNN từ đầu (CustomNet) để so sánh với YOLO."
 
 ## Checklist trước khi trình bày
 
 - [ ] `cd` vào thư mục đồ án.
 - [ ] Chạy `make demo` để có ảnh kết quả mẫu.
 - [ ] Chạy `make app` và mở `http://127.0.0.1:7860`.
-- [ ] Nếu đã có API key: điền `.env`, chạy `make data && make subset && make train`, sau đó điền các ô `{{...}}`.
+- [ ] Nếu đã có API key: điền `.env`, chạy `make data && make split && make train-full`, sau đó điền các ô `{{...}}`.
 - [ ] Chuẩn bị sẵn 1 ảnh xe nhiều phương tiện và 1 video ngắn 5–10 giây để demo.
 - [ ] Nhớ: nếu chưa fine-tune thì nói rõ đang dùng **COCO fallback**, lớp `microbus` chưa có.
 
@@ -65,19 +70,20 @@ status: draft
 
 - Nguồn: Roboflow Universe — [vehicle-detection-by9xs](https://universe.roboflow.com/lynkeus03/vehicle-detection-by9xs)
 - Workspace: `lynkeus03` · định dạng tải về: YOLOv8
-- Quy mô: **> 9.2k ảnh** được gán nhãn bounding box.
-- 5 lớp: `car`, `truck`, `bus`, `motorbike`, `microbus`.
+- Quy mô: **9.211 ảnh**, 58.324 box, kích thước 640×640.
+- **6 lớp** (thứ tự theo `data.yaml` của Roboflow): `bus`, `car`, `microbus`, `motorbike`, `pickup-van`, `truck`.
 
-| Lớp | Ý nghĩa | Ghi chú |
-|---|---|---|
-| car | Xe hơi | Lớp phổ biến nhất |
-| truck | Xe tải | |
-| bus | Xe buýt | Có trong ảnh mẫu demo |
-| motorbike | Xe máy | COCO gọi là `motorcycle` |
-| microbus | Xe mini-bus | Chỉ có sau khi fine-tune |
+| Lớp | Ý nghĩa | % box | Ghi chú |
+|---|---|---|---|
+| bus | Xe buýt | 11,5% | |
+| car | Xe hơi | 46,8% | Lớp phổ biến nhất |
+| microbus | Xe mini-bus | 6,1% | |
+| motorbike | Xe máy | 25,7% | COCO gọi là `motorcycle` |
+| pickup-van | Xe bán tải / van | 7,3% | Dễ thiếu nếu chỉ đọc mô tả trên Roboflow |
+| truck | Xe tải | 2,7% | Lớp hiếm nhất → mAP thấp nhất |
 
 > [!warning] Trạng thái hiện tại
-> Máy chưa có `ROBOFLOW_API_KEY` nên dataset thật chưa được tải. Demo hiện dùng YOLOv8n COCO và ánh xạ sang 4/5 lớp.
+> Dataset đã tải về và chia lại train/val/test (7.370 / 922 / 919 ảnh). Demo mặc định dùng `yolov8n.pt` COCO cho tới khi có `outputs/vehicle_yolov8n/weights/best.pt`; COCO chỉ ánh xạ được 4/6 lớp nên `microbus` và `pickup-van` sẽ không xuất hiện ở chế độ fallback.
 
 > [!note]- Speaker notes
 > Nếu được hỏi về license: dataset là open-source trên Roboflow Universe; cần trích dẫn nguồn trong slide cuối.
@@ -89,7 +95,7 @@ status: draft
 - **Mục tiêu 1:** xây dựng pipeline huấn luyện YOLOv8 trên dataset Roboflow.
 - **Mục tiêu 2:** đánh giá mô hình bằng precision, recall, mAP@50, mAP@50-95.
 - **Mục tiêu 3:** demo thời gian thực trên ảnh, webcam và video.
-- **Phạm vi:** nhận dạng 5 lớp phương tiện; có tracking ByteTrack để đếm xe không trùng; chưa đếm theo hướng đi.
+- **Phạm vi:** nhận dạng 6 lớp phương tiện; có tracking ByteTrack để đếm xe không trùng; chưa đếm theo hướng đi.
 
 > [!note]- Speaker notes
 > Phạm vi giúp giới hạn câu hỏi: nếu được hỏi tracking, trả lời "chúng em dùng ByteTrack có sẵn trong Ultralytics để gán ID và đếm không trùng; chưa làm DeepSORT hay đếm theo hướng đi".
@@ -111,7 +117,7 @@ graph LR
 ```
 
 > [!note]- Speaker notes
-> Nhấn mạnh hai nhánh: nhánh trên là quy trình đúng dataset 5 lớp; nhánh dưới là phương án demo ngay không cần API key.
+> Nhấn mạnh hai nhánh: nhánh trên là quy trình đúng dataset 6 lớp; nhánh dưới là phương án demo ngay không cần API key.
 
 ---
 
@@ -140,32 +146,32 @@ graph LR
 
 ## Slide 7 — Chuẩn bị dữ liệu
 
-- Roboflow tải về cấu trúc: `train/images`, `train/labels`, `valid/images`, `valid/labels`, `test`, `data.yaml`.
+- Roboflow v3 tải về **chỉ có** `train/images`, `train/labels`, `data.yaml` (không có `valid/`, `test/`).
 - Mỗi ảnh có file `.txt` tương ứng: `class x_center y_center w h` (tọa độ chuẩn hóa 0–1).
-- Lệnh tạo subset: `make subset` → `data/subset/data.yaml`.
-- Subset mặc định: 300 ảnh train + 60 ảnh val, `seed=42` để tái hiện.
+- `make split` chia lại 80/10/10 → `data/vehicle-detection-by9xs-3/{train,val,test}`.
+- Chia **stratified theo lớp hiếm nhất** để `truck`/`pickup-van` vẫn có mặt ở val/test.
+- `make subset` tạo thêm bản nhỏ 300/60 ảnh để train thử.
 
 ```bash
 make data     # cần ROBOFLOW_API_KEY trong .env
-make subset   # tạo data/subset/data.yaml
+make split    # chia train/val/test
+make subset   # (tuỳ chọn) bản nhỏ để train thử
 ```
 
 > [!note]- Speaker notes
-> Nói rõ tại sao subset: train full 9.2k ảnh trên CPU rất lâu; subset để kịp demo và kiểm tra pipeline trước khi train thật.
+> Nói rõ hai điểm: dataset không chia sẵn split nên phải tự chia, và cách chia stratified để lớp hiếm không bị dồn hết vào train.
 
 ---
 
 ## Slide 8 — Huấn luyện
 
 ```bash
-make train
-# tương đương:
-# .venv/bin/python -m vehicle_detection.cli train \
-#   --data data/subset/data.yaml --epochs 5
+make train-smoke   # 3 epoch trên 300 ảnh, kiểm tra pipeline (~2 phút)
+make train-full    # 40 epoch trên 7.370 ảnh, kết quả chính thức (~9h CPU)
 ```
 
 - Transfer learning từ `yolov8n.pt` COCO.
-- Ultralytics tự override đầu ra từ 80 lớp xuống 5 lớp.
+- Ultralytics tự override đầu ra từ 80 lớp xuống 6 lớp.
 - Kết quả lưu tại `outputs/vehicle_yolov8n/weights/best.pt`.
 - Log, curve loss và ảnh augment nằm trong `outputs/vehicle_yolov8n/`.
 
@@ -221,7 +227,7 @@ Kết quả đã chạy trên máy:
 
 ---
 
-## Slide 11 — Demo 2: Model fine-tune 5 lớp
+## Slide 11 — Demo 2: Model fine-tune 6 lớp
 
 > [!todo] Slide này dùng sau khi có weights thật
 > Chưa có số liệu; điền ảnh kết quả và bảng đếm xe từ `best.pt`.
@@ -233,7 +239,7 @@ make app
 
 Nội dung cần có:
 
-- Ảnh kết quả với 5 lớp màu khác nhau.
+- Ảnh kết quả với 6 lớp màu khác nhau.
 - Bảng counts: `{{car}}`, `{{truck}}`, `{{bus}}`, `{{motorbike}}`, `{{microbus}}`.
 - So sánh trước/sau: COCO fallback `1 bus` vs fine-tune `{{...}}`.
 
@@ -272,8 +278,8 @@ make track   # outputs/videos/demo_tracked.mp4
 
 | Tiêu chí | COCO fallback | Fine-tune Roboflow |
 |---|---|---|
-| Số lớp | 4/5 | 5/5 |
-| Có `microbus` | Không | `{{Có}}` |
+| Số lớp | 4/6 (COCO không có microbus, pickup-van) | 6/6 |
+| Có `microbus` / `pickup-van` | Không | `{{Có}}` |
 | Nguồn weights | `yolov8n.pt` | `outputs/.../best.pt` |
 | Demo ngay | Có | Cần train |
 | mAP@50 | Không đo | `{{mAP50}}` |
@@ -333,13 +339,13 @@ One-stage nhanh hơn, dễ train transfer learning và chạy được trên CPU
 Phiên bản nano nhỏ nhất, inference nhanh trên CPU Ryzen 7 8845H; khi có GPU có thể đổi sang `yolov8s/m`.
 
 **Vì sao chỉ train 5 epoch?**
-Đây là smoke test trên subset để kịp demo. Khi có GPU/API key thì tăng số epoch và dùng full dataset.
+Đó là smoke test trên subset để kiểm tra pipeline. Kết quả chính thức dùng `make train-full` (40 epoch, toàn bộ 7.370 ảnh train) — xem `docs/RESULTS.md`.
 
 **mAP@50 và mAP@50-95 khác nhau thế nào?**
 mAP@50 tính ở IoU ≥ 0.5; mAP@50-95 lấy trung bình từ 0.5 đến 0.95, khắt khe hơn.
 
 **Tại sao lớp `microbus` bằng 0 ở demo hiện tại?**
-Vì đang dùng YOLOv8n COCO không có lớp này; chỉ xuất hiện sau khi fine-tune trên dataset Roboflow 5 lớp.
+Vì đang dùng YOLOv8n COCO không có lớp này; chỉ xuất hiện sau khi fine-tune trên dataset Roboflow 6 lớp.
 
 **Có đếm được số xe đang đi qua không?**
 Có. Bật checkbox "Bật tracking" trong tab Video hoặc dùng `make track`. Với video mẫu 6 giây: 120 detection nhưng `unique_counts = {'bus': 1}` nhờ ByteTrack.
@@ -349,7 +355,7 @@ Có. Bật checkbox "Bật tracking" trong tab Video hoặc dùng `make track`. 
 ## Phụ lục — Lệnh cheat sheet
 
 ```bash
-cd "$HOME/Documents/ObsidianVault/30 Projects/ML -Đồ án cuối kỳ"
+cd <thư mục repo>
 
 source .venv/bin/activate          # terminal của bạn (không cần trong Makefile)
 make demo                          # ảnh mẫu + JSON
@@ -357,9 +363,10 @@ make video                         # video mẫu -> outputs/videos/demo_detected
 make track                         # video + ByteTrack -> outputs/videos/demo_tracked.mp4
 make app                           # http://127.0.0.1:7860
 make data                          # cần ROBOFLOW_API_KEY
-make subset
-make train
-make eval
+make split                         # chia train/val/test
+make train-smoke                   # 3 epoch, kiểm tra pipeline
+make train-full                    # 40 epoch, kết quả chính thức
+make eval-test                     # mAP trên test
 
 # CLI trực tiếp
 python -m vehicle_detection.cli detect --source assets/sample_traffic.jpg --save-json

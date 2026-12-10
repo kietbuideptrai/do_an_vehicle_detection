@@ -1,0 +1,7 @@
+# Công cụ phát triển + tái lập notebook báo cáo.
+-r requirements.txt
+
+pytest>=8
+jupyter>=1.1
+nbconvert>=7.10
+ipykernel>=6

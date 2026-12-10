@@ -1,4 +1,17 @@
-torch>=2.1
-torchvision>=0.16
-opencv-python>=4.8
-numpy>=1.24
+# Thư viện chạy mô hình + demo (không gồm torch/torchvision).
+#
+# torch và torchvision cài riêng vì bản CPU và bản CUDA dùng index-url khác nhau:
+#   CPU : make setup
+#   CUDA: xem docs/SETUP.md
+#
+ultralytics>=8.1
+opencv-python>=4.9
+numpy>=1.26
+pyyaml>=6
+python-dotenv>=1.0
+gradio>=5
+lap>=0.5.12
+roboflow>=1.1.67
+requests-toolbelt>=1
+pandas>=2.0
+matplotlib>=3.8

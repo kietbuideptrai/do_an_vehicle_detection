@@ -55,22 +55,58 @@ def distribute(n: int, ratios: list[float]) -> list[int]:
     return base
 
 
+def find_train_dir(here: Path, explicit: str | None, dest: Path) -> Path:
+    """Tìm thư mục `train/` (chứa images + labels) của bản tải Roboflow.
+
+    Roboflow đặt dataset vào `data/<dataset>-<version>/train/`, nhưng nếu người
+    dùng giải nén tay thì có thể là `data/train/`. Hàm này chấp nhận cả hai,
+    và cũng chấp nhận truyền vào thư mục dataset hoặc chính thư mục train.
+    """
+    if explicit:
+        path = Path(explicit).expanduser()
+        if (path / "images").is_dir():
+            return path
+        if (path / "train" / "images").is_dir():
+            return path / "train"
+        raise SystemExit(f"Không thấy {path}/train/images")
+
+    data = here / "data"
+    # Ưu tiên: ngay trong thư mục đích -> bản giải nén tay -> dataset khác.
+    candidates = [
+        dest / "train",
+        data / "train",
+        *(p for p in sorted(data.glob("*/train")) if p.parent.name != "subset"),
+    ]
+    for candidate in candidates:
+        if (candidate / "images").is_dir():
+            return candidate
+    raise SystemExit(
+        "Không tìm thấy dữ liệu train. Chạy `make data` trước "
+        "(cần ROBOFLOW_API_KEY trong .env)."
+    )
+
+
 def main() -> int:
     here = Path(__file__).resolve().parents[1]
     ap = argparse.ArgumentParser(description="Chia dataset YOLO thành train/val/test")
-    ap.add_argument("--source", default=str(here / "data" / "train"))
+    ap.add_argument("--source", help="Thư mục train hoặc thư mục dataset (mặc định: tự tìm)")
     ap.add_argument("--dest", default=str(here / "data" / "vehicle-detection-by9xs-3"))
     ap.add_argument("--ratios", default="0.8,0.1,0.1", help="train,val,test")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--copy", action="store_true", help="Copy thay vì move")
     args = ap.parse_args()
 
-    src = Path(args.source)
-    dest = Path(args.dest)
+    dest = Path(args.dest).expanduser()
     ratios = [float(x) for x in args.ratios.split(",")]
     if len(ratios) != 3 or abs(sum(ratios) - 1.0) > 1e-6:
         raise SystemExit("--ratios phải là 3 số cộng lại bằng 1, ví dụ 0.8,0.1,0.1")
 
+    if (dest / "val" / "images").is_dir() and any((dest / "val" / "images").iterdir()):
+        print(f"Dataset đã được chia sẵn tại {dest} — không làm gì thêm.")
+        print("Muốn chia lại: xoá thư mục đó rồi chạy lại (dữ liệu gốc cần tải lại).")
+        return 0
+
+    src = find_train_dir(here, args.source, dest)
     img_dir, lab_dir = src / "images", src / "labels"
     if not img_dir.is_dir():
         raise SystemExit(f"Không thấy {img_dir}")
@@ -104,12 +140,16 @@ def main() -> int:
         (dest / split / "labels").mkdir(parents=True, exist_ok=True)
 
     op = shutil.copy2 if args.copy else shutil.move
+    # Roboflow tải thẳng vào `data/<dataset>-<version>`: ảnh train đã nằm đúng
+    # chỗ, chỉ cần tách val/test ra, tránh move file lên chính nó.
+    in_place = src.resolve() == (dest / "train").resolve()
     moved = Counter()
     for split in splits:
         for img in plan[split]:
-            op(img, dest / split / "images" / img.name)
+            if not (in_place and split == "train"):
+                op(img, dest / split / "images" / img.name)
             lab = lab_dir / f"{img.stem}.txt"
-            if lab.exists():
+            if lab.exists() and not (in_place and split == "train"):
                 op(lab, dest / split / "labels" / lab.name)
             moved[split] += 1
 

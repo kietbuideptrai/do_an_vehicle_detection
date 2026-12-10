@@ -94,7 +94,14 @@ class Config:
         return str(preferred) if preferred and str(preferred) != "auto" else self.fallback_weights
 
     def find_data_yaml(self, preferred: str | Path | None = None) -> Path:
-        """Tìm data.yaml do Roboflow tạo ra, hoặc dùng configs/data.yaml."""
+        """Tìm data.yaml theo thứ tự ưu tiên.
+
+        1. Đường dẫn truyền vào (file hoặc thư mục).
+        2. `data/<dataset>-<version>/data.yaml` — dataset đầy đủ đã chia split.
+        3. Bất kỳ `data/**/data.yaml` (trừ subset) — phòng khi đổi tên thư mục.
+        4. `data/subset/data.yaml` — subset để train nhanh.
+        5. `configs/data.yaml` — template, chỉ để tham chiếu.
+        """
         if preferred:
             path = Path(preferred).expanduser()
             if path.is_dir():
@@ -103,13 +110,28 @@ class Config:
                 return path
             raise FileNotFoundError(f"Không tìm thấy data.yaml: {path}")
 
+        expected = self.data_dir / f"{self.dataset}-{self.version}" / "data.yaml"
+        if expected.exists():
+            return expected
+
         if self.data_dir.exists():
-            candidates = sorted(self.data_dir.rglob("data.yaml"))
-            if candidates:
-                return candidates[-1]
+            others = [
+                p for p in sorted(self.data_dir.rglob("data.yaml"))
+                if "subset" not in p.parts
+            ]
+            if others:
+                return others[-1]
+
+        subset = self.data_dir / "subset" / "data.yaml"
+        if subset.exists():
+            return subset
+
         fallback = PROJECT_ROOT / "configs" / "data.yaml"
         if fallback.exists():
-            return fallback
+            raise FileNotFoundError(
+                "Chưa có dataset trong data/. Chạy `make data` (cần ROBOFLOW_API_KEY) "
+                f"rồi `python scripts/split_dataset.py`. Hiện chỉ có template: {fallback}"
+            )
         raise FileNotFoundError("Không tìm thấy data.yaml. Hãy chạy `make data` trước.")
 
     def require_api_key(self) -> str:

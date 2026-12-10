@@ -1,0 +1,7 @@
+# Thư viện tối thiểu để chạy gói CustomNet (suy luận, không train).
+# torch/torchvision bản CPU:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+torch>=2.1
+torchvision>=0.16
+opencv-python>=4.8
+numpy>=1.24

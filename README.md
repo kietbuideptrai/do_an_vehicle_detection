@@ -1,182 +1,127 @@
-# CustomNet — gói chạy thử mô hình tự huấn luyện (UA-DETRAC)
+# Nhận dạng phương tiện — Đồ án cuối kỳ môn Máy học
 
-Gói này chứa **mô hình CustomNet do đồ án tự thiết kế và huấn luyện từ đầu** trên
-UA-DETRAC (4 lớp `car`, `bus`, `truck`, `van`), kèm code suy luận, ảnh mẫu và
-hướng dẫn chạy. **Không dùng YOLO, không nạp trọng số pretrained.**
+Phát hiện và phân loại phương tiện giao thông trong ảnh/video, gồm **hai hướng tiếp cận** để so sánh:
 
-> [!IMPORTANT]
-> Gói này **không dùng `make`/`Makefile`, không cần `src/`, không cần dataset**.
-> Nếu bạn thấy hướng dẫn `make setup` ở đâu đó thì đó là repo Roboflow gốc khác,
-> không liên quan đến gói này. Chỉ cần làm đúng các bước bên dưới.
+| Hướng | Mô hình | Dataset | Đặc điểm |
+|---|---|---|---|
+| **Transfer learning** | YOLOv8n (pretrained COCO) | Roboflow `vehicle-detection-by9xs` — 9.211 ảnh, 6 lớp | Kết quả cao, train nhanh, dùng trong demo |
+| **Từ đầu (from scratch)** | CustomNet — CNN anchor-free tự viết bằng PyTorch | UA-DETRAC — 4 lớp | Không pretrained, 1,17M tham số, để so sánh |
 
-## 1. Trong gói có gì
+Kèm theo: CLI (`detect`, `video`, `track`), giao diện Gradio, notebook báo cáo và bộ script tái lập thực nghiệm.
 
-| File / thư mục | Mô tả |
-|---|---|
-| `CustomNet_UA-DETRAC_best.pt` | Trọng số CustomNet (epoch 31, 1.174.888 tham số) |
-| `custom_net.py` | Kiến trúc mạng + decode + vẽ box (chỉ phần suy luận) |
-| `predict.py` | Chạy dự đoán trên 1 ảnh hoặc cả thư mục |
-| `check_model.py` | Tự kiểm tra môi trường + nạp thử mô hình |
-| `requirements.txt` | Thư viện cần cài (torch, torchvision, opencv, numpy) |
-| `run_demo.sh` / `run_demo.bat` | Script cài + chạy tự động (Linux/macOS hoặc Windows) |
-| `samples/` | 3 ảnh mẫu lấy từ tập test UA-DETRAC |
-| `results/` | Số liệu đánh giá test của mô hình (`summary.json`, CSV) |
+---
 
-## 2. Yêu cầu
+## Kết quả
 
-- Python **3.10 – 3.12** (đã test với 3.12).
-- Không bắt buộc GPU: chạy CPU được (chậm hơn, ~0,4 giây/ảnh trên laptop).
-- Windows / Linux / macOS đều được.
+**CustomNet vs YOLO trên UA-DETRAC** (test set 971 ảnh, GPU RTX 3050 Ti):
 
-## 3. Chạy nhanh (khuyến nghị)
+| Mô hình | Pretrained | Precision | Recall | F1 | mAP@50 | mAP@50-95 | Tham số | FPS |
+|---|---|---|---|---|---|---|---|---|
+| CustomNet (from scratch) | Không | 0.301 | 0.302 | 0.302 | 0.138 | 0.082 | **1.17M** | **33.8** |
+| YOLOv8n | COCO | 0.442 | 0.316 | 0.368 | **0.308** | **0.214** | 3.14M | 23.7 |
+| YOLO11n | COCO | **0.463** | 0.278 | 0.347 | 0.292 | 0.202 | 2.61M | 18.9 |
 
-### Linux / macOS
+**YOLOv8n trên dataset Roboflow (6 lớp)** — kết quả đầy đủ đang được train, xem [`docs/RESULTS.md`](docs/RESULTS.md).
+Kết quả smoke test (3 epoch, 300 ảnh) đạt **mAP@50 = 0.399** trên val, cho thấy transfer learning từ COCO hoạt động tốt.
+
+---
+
+## Cài đặt nhanh
+
+Yêu cầu: **Python 3.11–3.12** (khuyến nghị 3.12), `uv` (hoặc `pip`), `git`.
 
 ```bash
-cd CustomNet_self_trained_package
-bash run_demo.sh
+git clone <repo-url> && cd <repo>
+cp .env.example .env          # điền ROBOFLOW_API_KEY nếu muốn tải dataset
+make setup                    # tạo .venv + cài torch CPU + thư viện
+make doctor                   # kiểm tra môi trường
+make demo                     # chạy thử trên ảnh mẫu, không cần dataset
 ```
 
-### Windows (PowerShell hoặc CMD)
+Không dùng được `make` (Windows)? Xem [`docs/SETUP.md`](docs/SETUP.md) — có lệnh tương đương cho PowerShell.
 
-```bat
-cd CustomNet_self_trained_package
-run_demo.bat
-```
+---
 
-Script sẽ tự tạo `.venv`, cài thư viện, kiểm tra mô hình và dự đoán 3 ảnh mẫu.
-Lần đầu cài `torch` có thể mất vài phút.
-
-## 4. Chạy thủ công (nếu không dùng script)
-
-### Linux / macOS
+## Huấn luyện
 
 ```bash
-cd CustomNet_self_trained_package
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-
-python check_model.py                 # kiểm tra
-python predict.py --source samples    # dự đoán ảnh mẫu
+make data      # tải dataset từ Roboflow (cần API key)
+make split     # chia train/val/test 80/10/10 (stratified)
+make train-smoke   # 3 epoch trên 300 ảnh — kiểm tra pipeline (~2 phút CPU)
+make train-full    # 40 epoch trên 7.370 ảnh — kết quả dùng cho báo cáo (~9h CPU)
+make eval-test     # đánh giá trên tập test
 ```
 
-### Windows
+Giải thích từng siêu tham số, cách đọc kết quả và các thí nghiệm nên thử:
+[`docs/TRAINING.md`](docs/TRAINING.md).
 
-```bat
-cd CustomNet_self_trained_package
-py -3 -m venv .venv
-.venv\Scripts\activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+---
 
-python check_model.py
-python predict.py --source samples
+## ⚠️ Lưu ý về dataset Roboflow
+
+Bản export **v3** thực tế có **6 lớp**, không phải 5 như mô tả trên trang Universe:
+
+```
+0: bus   1: car   2: microbus   3: motorbike   4: pickup-van   5: truck
 ```
 
-Kết quả (ảnh đã vẽ box) nằm trong `outputs/`, ví dụ `outputs/sample_01_pred.jpg`.
+Thứ tự này do Roboflow sinh ra theo alphabet, **không phải** `car` đầu tiên. Nếu khai báo sai thứ tự, mọi nhãn sẽ bị lệch. Code trong repo đã khớp đúng thứ tự này (`src/vehicle_detection/config.py`) và có test kiểm tra.
 
-## 5. Kết quả mong đợi
+Ngoài ra dataset không chia sẵn `valid/`/`test/` — toàn bộ 9.211 ảnh nằm trong `train/`. Vì vậy repo có `scripts/split_dataset.py` để chia lại.
 
-`python check_model.py` in ra thông tin kiểu:
+Chi tiết: [`docs/DATA.md`](docs/DATA.md).
+
+---
+
+## Cấu trúc thư mục
 
 ```text
-Python : 3.12.10
-PyTorch: 2.14.1
-CUDA   : False
-
---- Checkpoint ---
-classes    : ['car', 'bus', 'truck', 'van']
-epoch      : 31
-width      : [32, 64, 128, 192]
-tham số    : 1,174,888
-val mAP@50 : 0.9488
-output     : (1, 8, 80, 80) (C+4, H, W)
+.
+├── configs/data.yaml          # template data.yaml (6 lớp)
+├── data/                      # dataset tải về (gitignore)
+├── docs/                      # tài liệu: setup, data, training, kiến trúc, kết quả
+├── notebooks/                 # notebook báo cáo (.ipynb + .pdf)
+├── outputs/                   # weights, biểu đồ, ảnh/video kết quả (gitignore)
+├── scripts/                   # tải dataset, chia split, CustomNet, build notebook
+├── src/vehicle_detection/     # package chính (config, detector, cli, app)
+├── tests/                     # unit test (pytest)
+├── customnet_ua_detrac/       # gói suy luận CustomNet (weights + predict.py)
+├── Makefile                   # lệnh tắt: make help
+└── pyproject.toml
 ```
 
-`python predict.py --source samples` (CPU) cho kết quả tương tự:
+Bản đồ code chi tiết: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-```text
-Thiết bị: cpu | ảnh: 3 | classes: ['car', 'bus', 'truck', 'van']
-[1/3] sample_01.jpg | 6 box | 349 ms | car=6
-[2/3] sample_02.jpg | 14 box | 462 ms | car=13, van=1
-[3/3] sample_03.jpg | 17 box | 351 ms | car=17
-----------------------------------------------------------------------
-Tổng box theo lớp: {'car': 36, 'bus': 0, 'truck': 0, 'van': 1}
-Thời gian TB: 387 ms/ảnh (2.6 FPS)
-Ảnh kết quả: .../outputs
-```
+---
 
-> Số box có thể lệch nhẹ giữa CPU/GPU do sai số số thực, nhưng cùng một mô hình.
-
-## 6. Các tham số của `predict.py`
-
-```text
---source   Ảnh hoặc thư mục ảnh (bắt buộc)
---weights  File .pt (mặc định CustomNet_UA-DETRAC_best.pt cùng thư mục)
---out      Thư mục lưu ảnh kết quả (mặc định ./outputs)
---conf     Ngưỡng tin cậy, mặc định 0.25 (giảm xuống 0.15 nếu muốn nhiều box hơn)
---nms      Ngưỡng IoU cho NMS, mặc định 0.5
---device   auto | cpu | cuda (mặc định auto)
---save-txt Ghi thêm nhãn YOLO .txt
---no-save  Không ghi ảnh kết quả
-```
-
-Ví dụ:
+## Lệnh thường dùng
 
 ```bash
-python predict.py --source anh_cua_ban.jpg --conf 0.15
-python predict.py --source /duong/dan/thu_muc_anh --out ket_qua --device cpu
+make help        # danh sách tất cả lệnh
+make app         # giao diện Gradio: ảnh + webcam + video
+make video       # nhận dạng video
+make track       # video + ByteTrack, đếm xe không trùng
+make test        # chạy unit test
 ```
 
-## 7. Thông tin mô hình
+---
 
-- Kiến trúc: CNN anchor-free một mức đặc trưng (stride 8), backbone 3 stage
-  (32/64/128 kênh) + neck 192 kênh + head dự đoán heatmap + width/height + offset.
-- Huấn luyện: 40 epoch, 640×640, batch 8, AdamW lr 2e-3, cosine, AMP.
-- Không pretrained, không dùng YOLO/ultralytics.
-- Kết quả **test** (971 ảnh, 100 sequence):
+## Tài liệu
 
-| Chỉ số | Giá trị |
+| File | Nội dung |
 |---|---|
-| mAP@50 | 0.1383 |
-| mAP@50-95 | 0.0816 |
-| Precision | 0.3011 |
-| Recall | 0.3025 |
-| F1 | 0.3018 |
+| [`docs/SETUP.md`](docs/SETUP.md) | Cài đặt chi tiết, CPU/GPU, Windows, lỗi thường gặp |
+| [`docs/DATA.md`](docs/DATA.md) | Dataset, 6 lớp, cách chia split, cảnh báo leakage |
+| [`docs/TRAINING.md`](docs/TRAINING.md) | Quy trình train, siêu tham số, thí nghiệm gợi ý |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Kiến trúc code, luồng dữ liệu, chỗ cần sửa |
+| [`docs/RESULTS.md`](docs/RESULTS.md) | Kết quả, cách đọc metric, cách tái lập |
+| [`docs/CNN_FROM_SCRATCH_PLAN.md`](docs/CNN_FROM_SCRATCH_PLAN.md) | Kế hoạch chia việc nhóm cho CustomNet |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Quy trình làm việc nhóm trên GitHub |
 
-AP@50 theo lớp: `car` 0.311, `truck` 0.133, `van` 0.103, `bus` 0.006.
+---
 
-Lưu ý: `val mAP@50 = 0.9488` trong checkpoint bị thổi phồng vì val dùng chung
-sequence video với train; **chỉ số test ở trên mới là kết quả thật**.
+## Nguồn dữ liệu
 
-## 8. Lỗi thường gặp
-
-| Lỗi | Cách xử lý |
-|---|---|
-| `No module named cv2` | Chưa kích hoạt venv hoặc chưa cài requirements: `pip install -r requirements.txt` |
-| `No module named torch` | Tương tự; kiểm tra đang dùng đúng Python (`which python` / `where python`) |
-| `Could not load library ... c10.dll` (Windows) | Cài Microsoft Visual C++ Redistributable 2015–2022 |
-| `unexpected keyword argument 'weights_only'` | PyTorch quá cũ: `pip install "torch>=2.1"` |
-| `make: No rule to make target 'setup'` | **Bỏ qua** — gói này không dùng make. Chạy `bash run_demo.sh` hoặc các lệnh ở mục 4 |
-| `ensurepip is not available` (Linux) | Cài gói venv: `sudo apt install python3-venv` (Ubuntu/Debian) |
-| pip báo không có wheel `torch` cho Python 3.13/3.14 | Dùng Python 3.12 (khuyến nghị) rồi tạo lại `.venv` |
-| Không phát hiện box nào | Hạ `--conf` xuống 0.15; ảnh quá nhỏ/mờ cũng khó |
-| Chậm trên CPU | Bình thường (~0,4 s/ảnh). Cài torch bản CUDA nếu có GPU |
-| Ảnh tiếng Việt/Unicode không đọc được | Đã xử lý sẵn bằng `np.fromfile` + `cv2.imdecode` |
-
-### Cài PyTorch có GPU (tuỳ chọn)
-
-```bash
-# Linux/Windows, CUDA 12.1 (kiểm tra driver trước)
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
-```
-
-Sau đó `python predict.py --source samples --device cuda`.
-
-## 9. Nguồn dữ liệu
-
-- UA-DETRAC, định dạng qua Hugging Face:
-  `thundarstrom/traffic-vehicle-detection`
-- Ảnh mẫu trong `samples/` trích từ tập test của đồ án.
+- Roboflow Universe — [vehicle-detection-by9xs](https://universe.roboflow.com/lynkeus03/vehicle-detection-by9xs), license CC BY 4.0
+- UA-DETRAC qua Hugging Face — [thundarstrom/traffic-vehicle-detection](https://huggingface.co/datasets/thundarstrom/traffic-vehicle-detection)
+- YOLOv8/YOLO11 — [Ultralytics](https://docs.ultralytics.com/)

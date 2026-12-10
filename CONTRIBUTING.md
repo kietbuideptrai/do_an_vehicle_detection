@@ -1,138 +1,134 @@
----
-title: Quy trình làm việc nhóm
-date: 2026-11-30
-tags:
-  - project
-  - git
-  - onboarding
----
+# Quy trình làm việc nhóm
 
-# Quy trình làm việc nhóm — vehicle-detection-ml
+Repo dùng cho cả nhóm cùng train và cùng viết báo cáo. Mục tiêu: mỗi người làm được độc lập trên máy mình, không giẫm lên nhau.
 
-> [!important] 3 nguyên tắc
-> 1. **Không push trực tiếp vào `main`.** Mọi thứ đi qua branch riêng + Pull Request.
-> 2. **Không commit** `.env`, `data/`, `*.pt`, `outputs/`, ảnh/video mẫu — chúng đã nằm trong `.gitignore`.
-> 3. **Kéo code mới trước khi bắt đầu** mỗi ngày: `git switch main && git pull --ff-only`.
-
-## 1. Clone về máy
-
-Chọn đường dẫn **không dấu tiếng Việt, không dấu cách** để tránh lỗi lệnh (kể cả máy bạn đang dùng thư mục có dấu, bản clone nên dùng tên đơn giản).
+## 1. Chuẩn bị lần đầu
 
 ```bash
-git clone https://github.com/kietbuideptrai/vehicle-detection-ml.git
-cd vehicle-detection-ml
-```
-
-Nếu đã có SSH key đăng lên GitHub, dùng `git clone git@github.com:kietbuideptrai/vehicle-detection-ml.git` để khỏi nhập mật khẩu.
-
-**Windows:** mở *Git Bash* hoặc *WSL* rồi chạy như trên. Nếu dùng PowerShell, thay `.venv/bin/python` bằng `.venv\Scripts\python.exe`.
-
-## 2. Cài đặt môi trường
-
-Máy của chủ repo dùng Python 3.15 + `uv` + CPU wheels. Nếu máy bạn giống vậy:
-
-```bash
+git clone <repo-url>
+cd <repo>
+cp .env.example .env      # điền ROBOFLOW_API_KEY (mỗi người dùng key riêng)
 make setup
-uv pip install --python .venv/bin/python --no-deps roboflow==1.7.4
+make doctor
 ```
 
-Nếu máy bạn dùng Python 3.11/3.12 (khuyến nghị cho teammate), tạo venv theo phiên bản của mình rồi cài từ `pyproject.toml`:
+Nếu chưa có key, vẫn chạy được `make demo` để làm quen.
+
+## 2. Quy tắc bất di bất dịch
+
+**Không commit:**
+
+| Thứ | Lý do |
+|---|---|
+| `data/` | 614 MB, tải lại bằng `make data` |
+| `outputs/` | weights + kết quả sinh ra, mỗi máy khác nhau |
+| `.venv/` | phụ thuộc máy, mỗi người tự tạo |
+| `.env` | **chứa API key** |
+| `*.pt`, `*.onnx` | weights (trừ `customnet_ua_detrac/*.pt`) |
+| `logs/` | log train |
+
+`.gitignore` đã chặn sẵn. Kiểm tra trước khi commit:
 
 ```bash
-uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python -e ".[roboflow]"
+git status --short
 ```
 
-Không bắt buộc phải trùng phiên bản Python, nhưng **mỗi người ghi rõ phiên bản của mình** trong PR đầu tiên để nhóm biết.
+Nếu thấy `data/`, `outputs/`, `.venv/` trong danh sách → **dừng lại**, đừng commit.
 
-Demo không cần API key (tự tải `yolov8n.pt`, file này bị git ignore):
+## 3. Nhánh
+
+Không push trực tiếp lên `main`.
 
 ```bash
-make demo
-make app          # http://127.0.0.1:7860
+git checkout main
+git pull
+git checkout -b feat/ten-viec
 ```
 
-## 3. Bắt đầu một việc mới
+Đặt tên nhánh:
+
+| Tiền tố | Dùng cho | Ví dụ |
+|---|---|---|
+| `feat/` | tính năng mới | `feat/gradio-tracking` |
+| `fix/` | sửa lỗi | `fix/split-leakage` |
+| `exp/` | thí nghiệm, không merge vội | `exp/yolov8s-512` |
+| `docs/` | tài liệu | `docs/training-guide` |
+
+## 4. Commit
+
+Viết theo dạng `loại: mô tả ngắn ở thể mệnh lệnh`.
+
+```text
+feat: thêm tuỳ chọn --track cho lệnh video
+fix: sửa thứ tự lớp theo data.yaml v3
+docs: bổ sung hướng dẫn chạy trên CPU
+exp: kết quả YOLOv8s imgsz 512
+```
+
+Quy tắc:
+
+- Mỗi commit một việc, không gộp "sửa 5 thứ" vào một commit
+- Commit message nói **vì sao**, code đã nói **cái gì**
+- Chạy `make test` trước khi commit
+
+## 5. Pull request
 
 ```bash
-git switch main
-git pull --ff-only
-git switch -c feature/<username>/<ten-ngan>     # vd: feature/giahan411/cnn-manifest
+git push -u origin feat/ten-viec
 ```
 
-Gợi ý tên branch theo vai trò trong [kế hoạch](docs/CNN_FROM_SCRATCH_PLAN.md):
+Mở PR trên GitHub, phần mô tả ghi:
 
-| Vai trò | Tiền tố branch |
-| --- | --- |
-| Dữ liệu | `feature/<user>/data-...` |
-| Mô hình | `feature/<user>/model-...` |
-| Đánh giá | `feature/<user>/eval-...` |
-| Demo/docs | `feature/<user>/demo-...` |
+1. Việc gì đã làm
+2. Cách kiểm chứng (lệnh đã chạy, kết quả)
+3. Ảnh chụp nếu có thay đổi giao diện/kết quả
 
-Mỗi branch chỉ làm **một việc**. Commit nhỏ, message rõ:
+Checklist trước khi nhờ review:
+
+- [ ] `make test` xanh
+- [ ] `make doctor` không báo THIẾU bất thường
+- [ ] Không có file dữ liệu/weights/`.env` trong diff
+- [ ] Nếu đổi hành vi → đã cập nhật tài liệu tương ứng trong `docs/`
+
+## 6. Thí nghiệm và kết quả
+
+Mỗi lần train, đặt tên riêng:
 
 ```bash
-git add src/vehicle_cnn/data.py
-git commit -m "Add crop-from-yolo-label manifest builder"
-git push -u origin feature/<username>/<ten-ngan>
+python -m vehicle_detection.cli train --data ... --name v8n_img512_b8
 ```
 
-Lần sau chỉ cần `git push`.
+Ghi kết quả vào `docs/RESULTS.md` (bảng có sẵn). **Không** commit thư mục `outputs/` — chỉ commit con số và biểu đồ cần cho báo cáo (nếu cần, copy vài ảnh vào `docs/figures/`).
 
-## 4. Mở Pull Request và review
-
-1. Vào repo GitHub → **Pull requests → New pull request** → `base: main`, `compare: branch của bạn`.
-2. Điền: làm gì, tại sao, cách test, kết quả (ảnh/logs nếu có).
-3. **Request review** từ ít nhất 1 thành viên khác (xem bảng review chéo trong kế hoạch).
-4. Sửa comment bằng commit mới trên cùng branch, rồi push lại — PR tự cập nhật.
-5. Sau khi có ít nhất 1 approve và không conflict, người mở PR tự **Merge** (squash merge là OK).
-
-Bạn cũng có thể làm từ terminal:
+Để tái lập một thí nghiệm cũ, ghi lại commit hash khi chạy:
 
 ```bash
-gh pr create --fill --reviewer qhuy99999
-gh pr status
+git rev-parse --short HEAD
 ```
 
-## 5. Đồng bộ trong lúc đang làm
+## 7. Giữ nhánh đồng bộ
 
 ```bash
 git fetch origin
-git rebase origin/main      # hoặc: git merge origin/main nếu nhóm chưa quen rebase
+git rebase origin/main      # hoặc: git merge origin/main
 ```
 
-Nếu conflict: mở file có dấu `<<<<<<<`, chọn/gộp nội dung, rồi:
+Nếu conflict ở `notebooks/*.ipynb` (rất dễ xảy ra): **không sửa tay file .ipynb**. Notebook được sinh từ script:
 
 ```bash
-git add <file-da-sua>
-git rebase --continue       # hoặc git commit nếu dùng merge
-git push --force-with-lease # chỉ khi đã rebase branch đã push
+make notebook-custom
 ```
 
-> [!warning] Không dùng `git push --force` thường
-> Luôn dùng `--force-with-lease` để không ghi đè commit của người khác.
+Sửa logic trong `scripts/custom_detector.py` rồi sinh lại.
 
-## 6. Dữ liệu, key và trọng số
+## 8. Chia việc gợi ý
 
-- Mỗi người tự copy `.env.example` → `.env` và điền `ROBOFLOW_API_KEY` riêng. **Không gửi file `.env` cho ai qua PR/chat.**
-- Dataset tải bằng `make data` nằm ngoài git. Ai cần tập CNN thì chạy script sinh manifest ở máy mình.
-- Không commit `*.pt`, `*.onnx`, `outputs/`. Chỉ commit script, config, báo cáo tóm tắt.
-- Nếu cần chia sẻ file lớn, dùng Roboflow / Google Drive / release của GitHub, không dùng git.
+| Mảng | File phụ trách |
+|---|---|
+| Dataset & split | `scripts/split_dataset.py`, `docs/DATA.md` |
+| Train & tinh chỉnh | `src/vehicle_detection/cli.py`, `docs/TRAINING.md` |
+| CustomNet | `scripts/custom_detector.py`, `customnet_ua_detrac/` |
+| Demo & app | `src/vehicle_detection/detector.py`, `app.py` |
+| Báo cáo | `notebooks/`, `docs/RESULTS.md` |
 
-## 7. Xử lý sự cố thường gặp
-
-| Triệu chứng | Cách làm |
-| --- | --- |
-| `git pull` báo "diverged" | `git fetch origin && git rebase origin/main` |
-| `make` không có trên Windows | Dùng Git Bash/WSL, hoặc chạy trực tiếp `.venv\Scripts\python.exe -m vehicle_detection.cli ...` |
-| Lỗi cài `roboflow` / `pillow-avif-plugin` | Cài `--no-deps`, hoặc dùng Python 3.12 thay vì 3.15 |
-| Lỗi torch wheel | Chạy lại lệnh cài torch trong `Makefile` đúng phiên bản Python của bạn |
-| Quên chưa `git pull` nhưng đã commit | `git fetch origin && git rebase origin/main` rồi push |
-
-## 8. Tóm tắt một vòng làm việc
-
-```text
-pull main → tạo branch → code → commit → push → mở PR → review → merge → pull main
-```
-
-Báo cáo tiến độ 15 phút/tuần theo đúng mốc M0–M5 trong [kế hoạch](docs/CNN_FROM_SCRATCH_PLAN.md).
+Kế hoạch 6 tuần chi tiết: [`docs/CNN_FROM_SCRATCH_PLAN.md`](docs/CNN_FROM_SCRATCH_PLAN.md).
