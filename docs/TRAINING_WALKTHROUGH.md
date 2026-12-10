@@ -120,6 +120,7 @@ Xem metric chi tiết từng lớp trên tập **test**:
 
 ```bash
 make eval-report     # in bảng + lưu outputs/eval/test_per_class.csv
+make save-run        # -> docs/experiments/<tên>/ (đủ bằng chứng để nộp kèm báo cáo)
 ```
 
 ## 5. Ý nghĩa các cột trong `results.csv`

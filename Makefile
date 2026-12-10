@@ -2,12 +2,13 @@ PY      := .venv/bin/python
 UV      ?= uv
 DATA    := data/vehicle-detection-by9xs-3
 WEIGHTS := outputs/vehicle_yolov8n/weights/best.pt
+NAME    ?= vehicle_yolov8n
 
 .DEFAULT_GOAL := help
 
 .PHONY: help setup doctor sample demo demo-input video track app \
         data data-detrac split subset train-smoke train-full watch eval-test eval export \
-        test notebooks notebook-custom report clean eval-report
+        test notebooks notebook-custom report clean eval-report save-run
 
 help: ## In danh sách lệnh
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -64,6 +65,9 @@ eval: ## Đánh giá trên tập val
 
 eval-report: ## Đánh giá test + xuất CSV/JSON metric theo lớp vào outputs/eval/
 	$(PY) scripts/eval_report.py --split test
+
+save-run: ## Lưu bằng chứng train (CSV, log sạch, biểu đồ) vào docs/experiments/
+	$(PY) scripts/save_run.py --name $(NAME) --force
 
 export: ## Export weights sang ONNX
 	$(PY) -m vehicle_detection.cli export

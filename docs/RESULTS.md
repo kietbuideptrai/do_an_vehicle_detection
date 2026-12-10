@@ -38,6 +38,20 @@ Lệnh: `make train-full`
 
 Lệnh: `make eval-report` (in bảng theo lớp + lưu `outputs/eval/test_per_class.csv`)
 
+### Lưu bằng chứng của lần train
+
+```bash
+make save-run     # -> docs/experiments/vehicle_yolov8n/
+```
+
+Lệnh này chép ra một thư mục nhỏ, đủ để kiểm chứng và nộp kèm báo cáo: `args.yaml` (siêu tham số),
+`results.csv`/`results.png`, ma trận nhầm lẫn, các đường cong, log đã lọc thanh tiến độ,
+`eval_test_summary.json` + `eval_test_per_class.csv`, và `run.json` (git commit, phiên bản thư viện,
+checksum weights, epoch tốt nhất). Weights không chép vì nặng — chỉ ghi SHA-256.
+
+> Nên chạy `make save-run` **sau khi train + eval xong** và commit `docs/experiments/` lên GitHub.
+> `outputs/` và `logs/` vẫn nằm trong `.gitignore`.
+
 ## 2. CustomNet vs YOLO — UA-DETRAC (4 lớp)
 
 Test set 971 ảnh, 100 sequence. GPU RTX 3050 Ti (4 GB).
@@ -86,6 +100,7 @@ make setup
 make data && make split
 make train-full
 make eval-report      # bảng metric theo lớp + CSV/JSON
+make save-run         # lưu bằng chứng vào docs/experiments/
 ```
 
 Notebook báo cáo:

@@ -98,9 +98,17 @@ Mỗi lần train, đặt tên riêng:
 python -m vehicle_detection.cli train --data ... --name v8n_img512_b8
 ```
 
-Ghi kết quả vào `docs/RESULTS.md` (bảng có sẵn). **Không** commit thư mục `outputs/` — chỉ commit con số và biểu đồ cần cho báo cáo (nếu cần, copy vài ảnh vào `docs/figures/`).
+Ghi kết quả vào `docs/RESULTS.md` (bảng có sẵn). **Không** commit thư mục `outputs/` — dùng:
 
-Để tái lập một thí nghiệm cũ, ghi lại commit hash khi chạy:
+```bash
+make save-run      # -> docs/experiments/<tên lần train>/
+```
+
+Lệnh này chép ra bản nhỏ, commit được: `args.yaml`, `results.csv`, biểu đồ, log đã lọc, metric test,
+và `run.json` (commit hash, phiên bản thư viện, checksum weights, epoch tốt nhất). Nhờ đó người khác
+kiểm chứng được số liệu mà không cần tải weights 6 MB. Thư mục `docs/experiments/` **nên commit**.
+
+Để tái lập một thí nghiệm cũ, commit hash đã có sẵn trong `docs/experiments/<tên>/run.json`:
 
 ```bash
 git rev-parse --short HEAD
