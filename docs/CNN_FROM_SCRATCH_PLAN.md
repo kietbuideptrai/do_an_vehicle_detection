@@ -16,12 +16,17 @@ status: proposed
 > (kể cả `torchvision.models(..., weights=...)`). Code YOLOv8 hiện tại trong `src/vehicle_detection/`
 > được giữ lại làm **baseline đối chiếu**, không phải thành phần của mô hình tự xây dựng.
 
+> [!warning] Tài liệu này là kế hoạch ban đầu, không phải mô tả code hiện tại
+> Phương án chốt của nhóm là **CustomNet — detector anchor-free tự viết** train trên UA-DETRAC,
+> không phải CNN phân loại ảnh crop. Xem [`ARCHITECTURE.md`](ARCHITECTURE.md) và
+> [`RESULTS.md`](RESULTS.md) để biết thiết kế/kết quả thực tế. Phần dưới giữ lại để ghi lại quá trình.
+
 ## 1. Mục tiêu và tiêu chí chấp nhận
 
 **Mục tiêu học thuật:** tự viết các thành phần cốt lõi (dataset loader, augmentation, kiến trúc, training loop,
 metrics, inference) để nhóm hiểu rõ từng khâu thay vì gọi API có sẵn.
 
-**Bài toán:** phân loại ảnh đã crop vào 5 lớp `car`, `truck`, `bus`, `motorbike`, `microbus` (theo `configs/data.yaml`).
+**Bài toán:** phân loại ảnh đã crop vào 6 lớp `bus`, `car`, `microbus`, `motorbike`, `pickup-van`, `truck` (theo `configs/data.yaml`).
 
 | Chỉ tiêu | Mục tiêu tối thiểu | Ghi chú |
 | --- | --- | --- |
@@ -41,7 +46,7 @@ metrics, inference) để nhóm hiểu rõ từng khâu thay vì gọi API có s
 
 **Làm**
 
-- Tự sinh tập phân loại từ box trong dataset Roboflow đã có sẵn (~9.2k ảnh, 5 lớp).
+- Tự sinh tập phân loại từ box trong dataset Roboflow đã có sẵn (~9.2k ảnh, 6 lớp).
 - Tự định nghĩa mạng CNN (Conv/BN/ReLU, residual block, GAP, head phân loại).
 - Tự viết training loop PyTorch: AMP trên CPU không dùng, mixed precision chỉ bật khi có GPU.
 - Tự viết augmentation, metrics, confusion matrix, script predict, giao diện Gradio tối giản.
