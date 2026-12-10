@@ -1,10 +1,13 @@
-# Nhiệm vụ phân công cho 4 thành viên nhóm
+# Phân công nhiệm vụ đồ án: Nhận dạng phương tiện (4 thành viên)
 
 ## 1. Tổng quan dự án
 - **Mục tiêu**: So sánh 4 hướng tiếp cận phát hiện phương tiện: YOLOv8n (train CPU) + CustomNet + YOLOv8s + YOLO11s.
 - **Repo**: `/home/buikiet/Projects/do_an_vehicle_detection_full_customnet/do_an_vehicle_detection_full_customnet`
-- **Dataset**: Roboflow `vehicle-detection-by9xs` (9.211 ảnh, 6 lớp) + UA-DETRAC (4 lớp cho CustomNet).
+- **Dataset**: Roboflow `vehicle-detection-by9xs` (9.211 ảnh, 6 lớp: bus, car, microbus, motorbike, pickup-van, truck) + UA-DETRAC (4 lớp cho CustomNet).
 - **Máy chủ**: User train YOLOv8n trên CPU; 3 teammate có GPU (RTX 2050 4GB trở lên).
+- **Kết thúc**: Sau khi train + eval + save-run xong → làm phẳng folder → nhập metrics vào `docs/RESULTS.md`.
+
+---
 
 ## 2. Phân công chi tiết
 
@@ -56,7 +59,7 @@ make save-run    NAME=v8s_640       # lưu bằng chứng -> docs/experiments/<N
 
 ### Bước 5: Commit bằng chứng (CHỌN CHIẾN)
 - **CHÊN commit**: Chỉ `docs/experiments/<tên>/` và file innerhalb
-- **KHÔN commit**: `data/`, `outputs/`, `.venv/`, `logs/`
+- **KHÔN commit**: `data/`, `outputs/`, `.venv/`, `logs/` (đã có `.gitignore`)
 - Lệnh an toàn:
   ```bash
   git status --short
@@ -111,3 +114,26 @@ Kếtustom CustomNet so sánh với YOLO trên UA-DETRAC đã có (test 971 ản
    git add <mục-của-bạn>
    git commit -m "mô tả ngắn gọn kết quả"
    ```
+
+---
+
+## 7. Lệnh thường dùng (tóm tắt)
+
+```bash
+make help               # xem danh sách lệnh
+make doctor           # kiểm tra environment + device (auto -> cuda:0 nếu có GPU)
+make setup            # tạo venv CPU (cho user)
+make setup-gpu        # tạo venv CUDA (cho teammate có GPU)
+make data             # tải dataset Roboflow (cần API key)
+make split            # chia train/val/test stratified
+make train-smoke      # test pipeline nhanh
+make train-full       # train YOLOv8n 40 epoch trên CPU (bạn)
+make exp-v8s          # cho Gia Hân: YOLOv8s @640
+make exp-yolo11s      # cho Quân: YOLO11s @640
+make custom-demo      # cho bạn: CustomNet demo
+make eval-report      # đánh giá test -> outputs/eval/<NAME>/
+make save-run         # lưu bằng chứng -> docs/experiments/<NAME>/
+make watch            # theo dõi tiến độ (NAME=<tên>)
+make demo             # thử YOLO trên ảnh mẫu (không cần dataset)
+make clean            # xoá subset, outputs sinh ra (giữ weights)
+```
