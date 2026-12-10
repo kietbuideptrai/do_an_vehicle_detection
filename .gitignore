@@ -1,0 +1,41 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---------- Dữ liệu & log (không commit) ----------
+data/
+logs/
+
+# ---------- Weights ----------
+# YOLO tự tải yolov8n.pt khi cần; weights train ra nằm trong outputs/
+*.pt
+*.onnx
+*.engine
+!customnet_ua_detrac/*.pt
+
+# ---------- Kết quả sinh ra khi chạy ----------
+outputs/*
+!outputs/.gitkeep
+
+# ---------- Ảnh/video mẫu (tải bằng script) ----------
+assets/sample_traffic.jpg
+assets/sample_motorbike.jpg
+assets/*.mp4
+
+# ---------- Secrets ----------
+.env
+
+# ---------- OS / editor ----------
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/

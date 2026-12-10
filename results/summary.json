@@ -1,0 +1,61 @@
+{
+  "model": "CustomNet (from scratch, no pretrained)",
+  "architecture": "CNN anchor-free stride 8: heatmap + wh + offset",
+  "dataset": "UA-DETRAC (thundarstrom/traffic-vehicle-detection)",
+  "classes": [
+    "car",
+    "bus",
+    "truck",
+    "van"
+  ],
+  "train_config": {
+    "name": "customnet",
+    "width": [
+      32,
+      64,
+      128,
+      192
+    ],
+    "params": 1174888,
+    "epochs": 40,
+    "epochs_run": 40,
+    "batch_size": 8,
+    "lr": 0.002,
+    "best_epoch": 31,
+    "val_mAP50": 0.9488083124160767,
+    "val_mAP50-95": 0.6498492956161499,
+    "train_minutes": 126.92
+  },
+  "test_metrics": {
+    "precision": 0.30111060743427015,
+    "recall": 0.3024817850637523,
+    "f1": 0.3017946388005452,
+    "mAP@50": 0.1383095383644104,
+    "mAP@50-95": 0.08159249275922775,
+    "ms_per_image": 29.580523999757133,
+    "FPS": 33.806027236306235
+  },
+  "per_class": [
+    {
+      "class": "car",
+      "AP@50": 0.311331182718277,
+      "AP@50-95": 0.17064018547534943
+    },
+    {
+      "class": "bus",
+      "AP@50": 0.006172019988298416,
+      "AP@50-95": 0.0038244344759732485
+    },
+    {
+      "class": "truck",
+      "AP@50": 0.13282951712608337,
+      "AP@50-95": 0.0825604572892189
+    },
+    {
+      "class": "van",
+      "AP@50": 0.10290545225143433,
+      "AP@50-95": 0.0693449154496193
+    }
+  ],
+  "weights": "C:\\Users\\Admin\\Downloads\\ML -Đồ án cuối kỳ\\ML -Đồ án cuối kỳ\\outputs\\custom\\customnet\\best.pt"
+}

@@ -1,0 +1,17 @@
+# data.yaml của dataset vehicle-detection-by9xs v3 (sau khi chia lại train/val/test).
+# File thật do scripts/split_dataset.py sinh ra ở data/vehicle-detection-by9xs-3/data.yaml.
+# Đây chỉ là bản mẫu/tham chiếu, khớp 6 lớp mà Roboflow export.
+
+path: ../data/vehicle-detection-by9xs-3
+train: train/images
+val: val/images
+test: test/images
+
+nc: 6
+names:
+  0: bus
+  1: car
+  2: microbus
+  3: motorbike
+  4: pickup-van
+  5: truck
