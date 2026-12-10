@@ -49,7 +49,7 @@ make data      # tải dataset từ Roboflow (cần API key)
 make split     # chia train/val/test 80/10/10 (stratified)
 make train-smoke   # 3 epoch trên 300 ảnh — kiểm tra pipeline (~2 phút CPU)
 make train-full    # 40 epoch trên 7.370 ảnh — kết quả dùng cho báo cáo (~9h CPU)
-make eval-test     # đánh giá trên tập test
+make eval-report   # đánh giá test + xuất metric từng lớp ra CSV/JSON
 ```
 
 Giải thích từng siêu tham số, cách đọc kết quả và các thí nghiệm nên thử:
@@ -77,6 +77,7 @@ Chi tiết: [`docs/DATA.md`](docs/DATA.md).
 
 ```text
 .
+├── assets/                    # ảnh/video mẫu (tự tải, gitignore)
 ├── configs/data.yaml          # template data.yaml (6 lớp)
 ├── data/                      # dataset tải về (gitignore)
 ├── docs/                      # tài liệu: setup, data, training, kiến trúc, kết quả
@@ -86,6 +87,7 @@ Chi tiết: [`docs/DATA.md`](docs/DATA.md).
 ├── src/vehicle_detection/     # package chính (config, detector, cli, app)
 ├── tests/                     # unit test (pytest)
 ├── customnet_ua_detrac/       # gói suy luận CustomNet (weights + predict.py)
+├── .github/workflows/         # CI: chạy pytest trên mỗi push
 ├── Makefile                   # lệnh tắt: make help
 └── pyproject.toml
 ```
