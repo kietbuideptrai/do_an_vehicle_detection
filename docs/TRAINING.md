@@ -1,5 +1,8 @@
 # Huấn luyện
 
+> Muốn xem tiến độ đang chạy và hiểu từng con số (loss, mAP, thanh tiến độ):
+> chạy `make watch` và đọc [`TRAINING_WALKTHROUGH.md`](TRAINING_WALKTHROUGH.md).
+
 ## Luồng tổng quát
 
 ```text
@@ -88,7 +91,7 @@ Chạy qua đêm và ghi log:
 
 ```bash
 nohup make train-full > logs/train_full.log 2>&1 &
-tail -f logs/train_full.log
+make watch                      # dashboard gọn, hoặc: tail -f logs/train_full.log
 ```
 
 Dừng khi cần: `pkill -f "vehicle_detection.cli train"` (weights tốt nhất tính đến lúc dừng vẫn nằm ở `last.pt`).

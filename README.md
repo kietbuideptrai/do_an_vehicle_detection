@@ -100,6 +100,7 @@ Bản đồ code chi tiết: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ```bash
 make help        # danh sách tất cả lệnh
+make watch       # theo dõi tiến độ train realtime
 make app         # giao diện Gradio: ảnh + webcam + video
 make video       # nhận dạng video
 make track       # video + ByteTrack, đếm xe không trùng
@@ -115,6 +116,7 @@ make test        # chạy unit test
 | [`docs/SETUP.md`](docs/SETUP.md) | Cài đặt chi tiết, CPU/GPU, Windows, lỗi thường gặp |
 | [`docs/DATA.md`](docs/DATA.md) | Dataset, 6 lớp, cách chia split, cảnh báo leakage |
 | [`docs/TRAINING.md`](docs/TRAINING.md) | Quy trình train, siêu tham số, thí nghiệm gợi ý |
+| [`docs/TRAINING_WALKTHROUGH.md`](docs/TRAINING_WALKTHROUGH.md) | Xem tiến độ realtime, giải thích loss/metric và cách đọc kết quả |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Kiến trúc code, luồng dữ liệu, chỗ cần sửa |
 | [`docs/RESULTS.md`](docs/RESULTS.md) | Kết quả, cách đọc metric, cách tái lập |
 | [`docs/CNN_FROM_SCRATCH_PLAN.md`](docs/CNN_FROM_SCRATCH_PLAN.md) | Kế hoạch chia việc nhóm cho CustomNet |

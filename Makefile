@@ -6,7 +6,7 @@ WEIGHTS := outputs/vehicle_yolov8n/weights/best.pt
 .DEFAULT_GOAL := help
 
 .PHONY: help setup doctor sample demo demo-input video track app \
-        data data-detrac split subset train-smoke train-full eval-test eval export \
+        data data-detrac split subset train-smoke train-full watch eval-test eval export \
         test notebooks notebook-custom report clean eval-report
 
 help: ## In danh sách lệnh
@@ -51,6 +51,9 @@ train-full: ## Train thật 40 epoch trên toàn dataset (CPU ~9h, nên chạy q
 
 train-custom: ## Train CustomNet (CNN tự viết) trên UA-DETRAC
 	$(PY) scripts/train_custom.py
+
+watch: ## Theo dõi tiến độ train realtime (results.csv + log)
+	$(PY) scripts/watch_training.py
 
 # ---------------------------------------------------------------- đánh giá
 eval-test: ## Đánh giá weights mới nhất trên tập test
