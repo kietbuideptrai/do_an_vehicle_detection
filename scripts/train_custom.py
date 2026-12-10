@@ -4,12 +4,15 @@ Ví dụ:
     python scripts/train_custom.py --epochs 40 --batch 8 --width 32 64 128 192
 
 Trọng số và log được lưu vào outputs/custom/customnet/.
+Cần dataset UA-DETRAC trước: `python scripts/prepare_data.py`.
 """
 
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
+
+import torch
 
 from custom_detector import ROOT, train_model
 
@@ -24,8 +27,10 @@ def main() -> None:
     parser.add_argument("--patience", type=int, default=12)
     parser.add_argument("--width", type=int, nargs=4, default=[32, 64, 128, 192])
     parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--device", default=None, help="cuda | cpu (mặc định: tự chọn)")
     args = parser.parse_args()
 
+    device = args.device or ("cuda" if torch.cuda.is_available() else "cpu")
     out_dir = args.out or (ROOT / "outputs" / "custom" / args.name)
     model, meta, history = train_model(
         args.name,
@@ -33,6 +38,7 @@ def main() -> None:
         epochs=args.epochs,
         batch_size=args.batch,
         lr=args.lr,
+        device=device,
         out_dir=out_dir,
         seed=args.seed,
         patience=args.patience,

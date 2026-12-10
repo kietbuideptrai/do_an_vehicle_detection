@@ -25,7 +25,7 @@ outputs/vehicle_yolov8n/
    └── val_batch*.jpg         ← ảnh dự đoán để xem bằng mắt
    │
    ▼
-make eval-test ─► mAP trên test (số liệu đưa vào báo cáo)
+make eval-report ─► mAP trên test (số liệu đưa vào báo cáo)
 ```
 
 ## Bắt đầu từ con số 0
@@ -35,7 +35,7 @@ make data          # 1. tải dataset
 make split         # 2. chia train/val/test
 make train-smoke   # 3. train thử 3 epoch trên 300 ảnh (~2 phút CPU)
 make train-full    # 4. train thật 40 epoch (~9 giờ CPU)
-make eval-test     # 5. đánh giá trên tập test
+make eval-report   # 5. đánh giá test + xuất CSV theo lớp
 ```
 
 `make train-smoke` là bước **quan trọng**: nó xác nhận dataset đọc được, `data.yaml` đúng, không lỗi nhãn — trước khi bỏ 9 tiếng cho lần train thật. Đừng bỏ qua.
@@ -125,7 +125,7 @@ Xem ảnh trong `val_batch*.jpg` (có cặp `*_labels.jpg` / `*_pred.jpg`) để
 Đánh giá trên test và lấy số theo từng lớp:
 
 ```bash
-make eval-test
+make eval-report
 ```
 
 ## Các thí nghiệm gợi ý (cho báo cáo)

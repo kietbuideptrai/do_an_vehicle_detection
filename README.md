@@ -116,6 +116,7 @@ make test        # chạy unit test
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Kiến trúc code, luồng dữ liệu, chỗ cần sửa |
 | [`docs/RESULTS.md`](docs/RESULTS.md) | Kết quả, cách đọc metric, cách tái lập |
 | [`docs/CNN_FROM_SCRATCH_PLAN.md`](docs/CNN_FROM_SCRATCH_PLAN.md) | Kế hoạch chia việc nhóm cho CustomNet |
+| [`docs/PRESENTATION.md`](docs/PRESENTATION.md) | Dàn ý slide thuyết trình + speaker notes |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Quy trình làm việc nhóm trên GitHub |
 
 ---

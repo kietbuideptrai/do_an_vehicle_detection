@@ -7,7 +7,7 @@ WEIGHTS := outputs/vehicle_yolov8n/weights/best.pt
 
 .PHONY: help setup doctor sample demo demo-input video track app \
         data split subset train-smoke train-full eval-test eval export \
-        test notebooks notebook-custom report clean
+        test notebooks notebook-custom report clean eval-report
 
 help: ## In danh sách lệnh
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -55,6 +55,9 @@ eval-test: ## Đánh giá weights mới nhất trên tập test
 
 eval: ## Đánh giá trên tập val
 	$(PY) -m vehicle_detection.cli eval --split val
+
+eval-report: ## Đánh giá test + xuất CSV/JSON metric theo lớp vào outputs/eval/
+	$(PY) scripts/eval_report.py --split test
 
 export: ## Export weights sang ONNX
 	$(PY) -m vehicle_detection.cli export

@@ -62,7 +62,7 @@ class Config:
     api_key: str = os.getenv("ROBOFLOW_API_KEY", "")
     workspace: str = os.getenv("ROBOFLOW_WORKSPACE", "lynkeus03")
     dataset: str = os.getenv("ROBOFLOW_DATASET", "vehicle-detection-by9xs")
-    version: int = _env_int("ROBOFLOW_VERSION", 1)
+    version: int = _env_int("ROBOFLOW_VERSION", 3)
 
     conf: float = _env_float("CONF_THRESHOLD", 0.25)
     iou: float = _env_float("IOU_THRESHOLD", 0.45)

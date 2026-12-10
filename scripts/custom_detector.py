@@ -552,7 +552,7 @@ def train_model(
     epochs: int = 60,
     batch_size: int = 8,
     lr: float = 2e-3,
-    device: str = "cuda",
+    device: str | None = None,
     out_dir: Path | None = None,
     seed: int = 0,
     patience: int = 12,
@@ -562,12 +562,19 @@ def train_model(
     np.random.seed(seed)
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
+    if device is None:
+        device = "cuda" if torch.cuda.is_available() else "cpu"
 
     out_dir = Path(out_dir) if out_dir else ROOT / "outputs" / "custom" / name
     out_dir.mkdir(parents=True, exist_ok=True)
 
     train_ds = VehicleDataset("train", augment=True)
     val_ds = VehicleDataset("val", augment=False)
+    if len(train_ds) == 0:
+        raise RuntimeError(
+            "Không thấy dữ liệu UA-DETRAC trong data/ua-detrac. "
+            "Chạy `python scripts/prepare_data.py` trước."
+        )
     train_loader = DataLoader(
         train_ds, batch_size=batch_size, shuffle=True, num_workers=0,
         pin_memory=True, collate_fn=collate_fn, drop_last=True,

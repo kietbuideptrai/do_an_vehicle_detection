@@ -36,7 +36,7 @@ Lệnh: `make train-full`
 |---|---|---|---|---|---|
 | all | _chờ_ | _chờ_ | _chờ_ | _chờ_ | _chờ_ |
 
-Lệnh: `make eval-test`
+Lệnh: `make eval-report` (in bảng theo lớp + lưu `outputs/eval/test_per_class.csv`)
 
 ## 2. CustomNet vs YOLO — UA-DETRAC (4 lớp)
 
@@ -85,7 +85,7 @@ git checkout <commit>
 make setup
 make data && make split
 make train-full
-make eval-test
+make eval-report      # bảng metric theo lớp + CSV/JSON
 ```
 
 Notebook báo cáo:

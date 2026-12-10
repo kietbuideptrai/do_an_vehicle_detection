@@ -1,0 +1,20 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cài thư viện tối thiểu để chạy test
+        run: pip install pyyaml python-dotenv pytest
+      - name: Cài package (không kéo torch)
+        run: pip install --no-deps -e .
+      - name: Chạy test
+        run: python -m pytest -q

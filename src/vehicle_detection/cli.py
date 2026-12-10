@@ -194,7 +194,15 @@ def cmd_train(args: argparse.Namespace) -> None:
 def cmd_eval(args: argparse.Namespace) -> None:
     data_yaml = CONFIG.find_data_yaml(args.data)
     model = YOLO(CONFIG.resolve_weights(args.weights))
-    model.val(data=str(data_yaml), split=args.split, imgsz=args.imgsz, device=args.device)
+    model.val(
+        data=str(data_yaml),
+        split=args.split,
+        imgsz=args.imgsz,
+        device=args.device,
+        project=str(CONFIG.output_dir),
+        name=f"eval-{args.split}",
+        exist_ok=True,
+    )
 
 
 def cmd_export(args: argparse.Namespace) -> None:
