@@ -51,7 +51,14 @@ def main() -> int:
 
     print("\n--- Cấu hình ---")
     print(f"  classes        : {list(CLASS_NAMES)}")
-    print(f"  device         : {CONFIG.device}")
+    device_text = CONFIG.device or "auto"
+    try:
+        from ultralytics.utils.torch_utils import select_device
+
+        device_text += f" -> {select_device(CONFIG.device, verbose=False)}"
+    except Exception:  # noqa: BLE001
+        pass
+    print(f"  device         : {device_text}")
     print(f"  imgsz          : {CONFIG.imgsz}")
     print(f"  ROBOFLOW key   : {'có' if CONFIG.api_key else 'CHƯA CÓ (chỉ cần khi tải dataset)'}")
     print(f"  workspace/proj : {CONFIG.workspace}/{CONFIG.dataset} v{CONFIG.version}")

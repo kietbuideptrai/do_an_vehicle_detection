@@ -67,7 +67,8 @@ class Config:
     conf: float = _env_float("CONF_THRESHOLD", 0.25)
     iou: float = _env_float("IOU_THRESHOLD", 0.45)
     imgsz: int = _env_int("IMG_SIZE", 640)
-    device: str = os.getenv("DEVICE", "cpu")
+    # Để trống = tự chọn GPU nếu có, không thì CPU. Đặt "cpu" để ép CPU, "0" để ép GPU 0.
+    device: str = os.getenv("DEVICE", "")
 
     data_dir: Path = _env_path("DATA_DIR", PROJECT_ROOT / "data")
     output_dir: Path = _env_path("OUTPUT_DIR", PROJECT_ROOT / "outputs")

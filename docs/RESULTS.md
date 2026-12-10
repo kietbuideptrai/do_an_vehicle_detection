@@ -60,10 +60,10 @@ Ba thí nghiệm song song, mỗi người đổi đúng một biến so với b
 
 | Mô hình | Pretrained | imgsz | Tham số | mAP@50 | mAP@50-95 | Thời gian |
 |---|---|---|---|---|---|---|
-| YOLOv8n (baseline) | COCO | 640 | 3,0M | _chờ_ | _chờ_ | _chờ_ |
-| YOLOv8n — TN A | COCO | 512 | 3,0M | _chờ_ | _chờ_ | _chờ_ |
-| YOLO11n — TN B | COCO | 640 | 2,6M | _chờ_ | _chờ_ | _chờ_ |
-| YOLOv8n — TN C | không | 640 | 3,0M | _chờ_ | _chờ_ | _chờ_ |
+| YOLOv8n (baseline, CPU) | COCO | 640 | 3,0M | _chờ_ | _chờ_ | _chờ_ |
+| YOLOv8s — TN A | COCO | 640 | 11,2M | _chờ_ | _chờ_ | _chờ_ |
+| YOLO11s — TN B | COCO | 640 | 9,4M | _chờ_ | _chờ_ | _chờ_ |
+| YOLOv8n — TN C (GPU) | không | 640 | 3,0M | _chờ_ | _chờ_ | _chờ_ |
 
 Sau khi có đủ weights: `make eval-runs` chạy eval test + lưu bằng chứng cho cả 4 lần train.
 

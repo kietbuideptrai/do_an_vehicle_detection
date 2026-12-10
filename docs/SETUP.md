@@ -47,6 +47,11 @@ Lệnh này làm 4 việc:
 3. Cài `requirements.txt` (ultralytics, gradio, roboflow, opencv…)
 4. Cài package này ở chế độ editable (`pip install -e .`)
 
+**Máy có GPU NVIDIA:** dùng `make setup-gpu` thay cho `make setup` — cài torch bản CUDA 12.6.
+Sau đó `make doctor` phải hiện `device: auto -> cuda:0`. Nếu đã lỡ cài bản CPU, xóa `.venv`
+rồi chạy lại `make setup-gpu`. Nếu index CUDA 12.6 không có wheel cho máy, thử `cu124` hoặc
+`cu121` trong lệnh `pip install torch` ở mục Cách 2.
+
 ### Cách 2 — thủ công (dùng được trên Windows)
 
 ```bash
@@ -135,6 +140,6 @@ Tiếp theo: [`TRAINING.md`](TRAINING.md).
 | `CONF_THRESHOLD` | `0.25` | ngưỡng tin cậy khi suy luận |
 | `IOU_THRESHOLD` | `0.45` | ngưỡng IoU cho NMS |
 | `IMG_SIZE` | `640` | kích thước ảnh đầu vào |
-| `DEVICE` | `cpu` | `cpu`, `cuda`, hoặc `0` (GPU id) |
+| `DEVICE` | (trống = tự chọn) | `cpu`, `cuda`, hoặc `0` (GPU id). Để trống: dùng GPU nếu có, không thì CPU |
 
 > `.env` đã nằm trong `.gitignore` — **không commit key**.

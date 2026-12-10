@@ -34,6 +34,7 @@ Yêu cầu: **Python 3.11–3.12** (khuyến nghị 3.12), `uv` (hoặc `pip`), 
 git clone <repo-url> && cd <repo>
 cp .env.example .env          # điền ROBOFLOW_API_KEY nếu muốn tải dataset
 make setup                    # tạo .venv + cài torch CPU + thư viện
+# hoặc: make setup-gpu        # máy có GPU NVIDIA → cài torch CUDA
 make doctor                   # kiểm tra môi trường
 make demo                     # chạy thử trên ảnh mẫu, không cần dataset
 ```
@@ -118,7 +119,7 @@ make save-run    # lưu bằng chứng train vào docs/experiments/
 | [`docs/DATA.md`](docs/DATA.md) | Dataset, 6 lớp, cách chia split, cảnh báo leakage |
 | [`docs/TRAINING.md`](docs/TRAINING.md) | Quy trình train, siêu tham số, thí nghiệm gợi ý |
 | [`docs/TRAINING_WALKTHROUGH.md`](docs/TRAINING_WALKTHROUGH.md) | Xem tiến độ realtime, giải thích loss/metric và cách đọc kết quả |
-| [`docs/TEAM_EXPERIMENTS.md`](docs/TEAM_EXPERIMENTS.md) | Chia việc: 3 thí nghiệm (imgsz 512, YOLO11n, from scratch) kèm lệnh và cách ghi kết quả |
+| [`docs/TEAM_EXPERIMENTS.md`](docs/TEAM_EXPERIMENTS.md) | Chia việc: 3 thí nghiệm trên GPU (YOLOv8s, YOLO11s, from scratch) kèm lệnh và cách ghi kết quả |
 | [`docs/MODEL_CHOICE.md`](docs/MODEL_CHOICE.md) | YOLOv8n có phải CNN? Vì sao chọn nó và các cách khác đã cân nhắc |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Kiến trúc code, luồng dữ liệu, chỗ cần sửa |
 | [`docs/RESULTS.md`](docs/RESULTS.md) | Kết quả, cách đọc metric, cách tái lập |

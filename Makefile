@@ -3,13 +3,14 @@ UV      ?= uv
 DATA    := data/vehicle-detection-by9xs-3
 NAME    ?= vehicle_yolov8n
 WEIGHTS ?= outputs/$(NAME)/weights/best.pt
-RUNS    ?= vehicle_yolov8n v8n_img512 yolo11n_640 v8n_scratch
+RUNS    ?= vehicle_yolov8n v8s_640 yolo11s_640 v8n_scratch
+BATCH_S ?= 8
 
 .DEFAULT_GOAL := help
 
-.PHONY: help setup doctor sample demo demo-input video track app \
+.PHONY: help setup setup-gpu doctor sample demo demo-input video track app \
         data data-detrac split subset train-smoke train-full watch eval-test eval export \
-        exp-512 exp-yolo11n exp-scratch eval-runs \
+        exp-v8s exp-yolo11s exp-scratch eval-runs \
         test notebooks notebook-custom report clean eval-report save-run
 
 help: ## In danh sách lệnh
@@ -24,6 +25,14 @@ setup: ## Tạo .venv (Python 3.12) + cài torch CPU và toàn bộ thư viện
 	$(UV) pip install --python $(PY) pytest
 	$(UV) pip install --python $(PY) --no-deps -e .
 	@echo "\nXong. Kích hoạt bằng: source .venv/bin/activate"
+
+setup-gpu: ## Tạo .venv với torch CUDA (cho máy có GPU NVIDIA)
+	$(UV) venv --python 3.12 .venv
+	$(UV) pip install --python $(PY) --index-url https://download.pytorch.org/whl/cu126 torch torchvision
+	$(UV) pip install --python $(PY) -r requirements.txt
+	$(UV) pip install --python $(PY) pytest
+	$(UV) pip install --python $(PY) --no-deps -e .
+	@echo "\nXong. Kiểm tra: $(PY) -c 'import torch; print(torch.cuda.is_available())'"
 
 doctor: ## Kiểm tra môi trường, dataset và weights
 	$(PY) scripts/doctor.py
@@ -56,17 +65,17 @@ train-custom: ## Train CustomNet (CNN tự viết) trên UA-DETRAC
 	$(PY) scripts/train_custom.py
 
 # ---------------------------------------------------------------- thí nghiệm nhóm
-# Mỗi người chạy MỘT lệnh, trên máy riêng (hoặc lần lượt nếu dùng chung máy).
-# Chi tiết cách ghi kết quả: docs/TEAM_EXPERIMENTS.md
-exp-512: ## [TN A] YOLOv8n @ imgsz 512 — đánh đổi tốc độ / độ chính xác
+# Mỗi người chạy MỘT lệnh trên máy có GPU. Chi tiết: docs/TEAM_EXPERIMENTS.md
+# BATCH_S=8 an toàn cho GPU 4 GB (RTX 2050); GPU ≥6 GB có thể dùng BATCH_S=16.
+exp-v8s: ## [TN A] YOLOv8s @640 — mô hình to hơn có đáng không?
 	$(PY) -m vehicle_detection.cli train --data $(DATA)/data.yaml \
-		--epochs 40 --batch 16 --imgsz 512 --name v8n_img512 \
-		--patience 15 --workers 4
+		--model yolov8s.pt --epochs 40 --batch $(BATCH_S) --imgsz 640 \
+		--name v8s_640 --patience 15 --workers 4
 
-exp-yolo11n: ## [TN B] YOLO11n @ 640 — so sánh kiến trúc với YOLOv8n
+exp-yolo11s: ## [TN B] YOLO11s @640 — kiến trúc mới hơn, cùng cỡ với YOLOv8s
 	$(PY) -m vehicle_detection.cli train --data $(DATA)/data.yaml \
-		--model yolo11n.pt --epochs 40 --batch 16 --imgsz 640 \
-		--name yolo11n_640 --patience 15 --workers 4
+		--model yolo11s.pt --epochs 40 --batch $(BATCH_S) --imgsz 640 \
+		--name yolo11s_640 --patience 15 --workers 4
 
 exp-scratch: ## [TN C] YOLOv8n từ đầu, không pretrained — đo giá trị transfer learning
 	$(PY) -m vehicle_detection.cli train --data $(DATA)/data.yaml \
