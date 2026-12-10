@@ -13,10 +13,10 @@
 
 | STT | Thành viên | Roll | Thí nghiệm / Nhiệm vụ | Thư mục | File then | Lệnh chạy | Checklist xong |
 |-----|-----------|------|----------------------|---------|-----------|-----------|----------------|
-| **1** | **Bạn (Người dùng)** | CustomNet (CNN from-scratch) | Đánh giá có sẵn trên UA-DETRAC; đưa số liệu vào bảng so sánh 4 dòng | `customnet/` | `customnet/README.md`, `customnet/weights/CustomNet_UA-DETRAC_best.pt` | `make custom-demo`<br>`make train-custom` (nếu cần) | ✅ Kết test UA-DETRAC: F1=0.302, mAP@50=0.138<br>✅ Điền vào bảng 4 dòng cuối README chính<br>✅ Commit `customnet/` |
-| **2** | **Thành viên A** | YOLO experiment A | Tăng độ lớn mô hình: YOLOv8s @640 so với baseline YOLOv8n | `experiments/A_yolov8s/` | `README.md`, `run.sh`, `results/` | `bash experiments/A_yolov8s/run.sh` (hoặc `make exp-v8s BATCH_S=8`) | ✅ Train xong (không OOM)<br>✅ `make eval-report NAME=v8s_640`<br>✅ `make save-run NAME=v8s_640`<br>✅ Điền bảng kết quả vào README<br>✅ Commit `docs/experiments/A_yolov8s/` |
-| **3** | **Thành viên B** | YOLO experiment B | So sánh kiến trúc: YOLO11s @640 cùng cỡ với YOLOv8s | `experiments/B_yolo11s/` | `README.md`, `run.sh`, `results/` | `bash experiments/B_yolo11s/run.sh` (hoặc `make exp-yolo11s BATCH_S=8`) | ✅ Train xong<br>✅ `make eval-report NAME=yolo11s_640`<br>✅ `make save-run NAME=yolo11s_640`<br>✅ Điền bảng kết quả vào README<br>✅ Commit `docs/experiments/B_yolo11s/` |
-| **4** | **Thành viên C** | YOLO experiment C | Đo giá trị transfer learning: YOLOv8n từ đầu (không pretrained) | `experiments/C_scratch/` | `README.md`, `run.sh`, `results/` | `bash experiments/C_scratch/run.sh` (hoặc `make exp-scratch`) | ✅ Train xong (ghi epoch early-stop)<br>✅ `make eval-report NAME=v8n_scratch`<br>✅ `make save-run NAME=v8n_scratch`<br>✅ Điền bảng kết quả vào README<br>✅ Commit `docs/experiments/C_scratch/` |
+| **1** | **Bạn (Người dùng)** | YOLOv8n train (CPU) | Train YOLOv8n 40 epoch trên CPU (baseline), nhập metrics vào `docs/RESULTS.md` khi kết thúc | `yolov8/` / `outputs/vehicle_yolov8n/` | `Makefile`, `docs/RESULTS.md`, `outputs/vehicle_yolov8n/` | `make train-full` (chạy qua đêm trên CPU) | ✅ Train xong (epoch 40 xong)<br>✅ Kết quả test tập -> `docs/RESULTS.md`<br>✅ `make save-run NAME=vehicle_yolov8n`<br>✅ Commit `yolov8/` |
+| **2** | **Nguyễn Quốc Huy** | CustomNet (CNN from-scratch) | Đã có kết quả test UA-DETRAC; đưa số liệu vào bảng so sánh 4 dòng | `customnet/` | `customnet/README.md`, `customnet/weights/CustomNet_UA-DETRAC_best.pt` | `make custom-demo`<br>`make train-custom` (nếu cần) | ✅ Kết test UA-DETRAC: F1=0.302, mAP@50=0.138<br>✅ Điền vào bảng 4 dòng cuối README chính<br>✅ Commit `customnet/` |
+| **3** | **Nguyễn Hoàng Gia Hân** | YOLOv8s @640 (TN A) | Tăng độ lớn mô hình so với baseline YOLOv8n | `experiments/A_yolov8s/` | `README.md`, `run.sh`, `results/` | `bash experiments/A_yolov8s/run.sh` (hoặc `make exp-v8s BATCH_S=8`) | ✅ Train xong (không OOM)<br>✅ `make eval-report NAME=v8s_640`<br>✅ `make save-run NAME=v8s_640`<br>✅ Điền bảng kết quả vào README<br>✅ Commit `docs/experiments/A_yolov8s/` |
+| **4** | **Nguyễn Hoàng Minh Quân** | YOLO11s @640 (TN B) | So sánh kiến trúc YOLO11s cùng cỡ với YOLOv8s | `experiments/B_yolo11s/` | `README.md`, `run.sh`, `results/` | `bash experiments/B_yolo11s/run.sh` (hoặc `make exp-yolo11s BATCH_S=8`) | ✅ Train xong<br>✅ `make eval-report NAME=yolo11s_640`<br>✅ `make save-run NAME=yolo11s_640`<br>✅ Điền bảng kết quả vào README<br>✅ Commit `docs/experiments/B_yolo11s/` |
 
 ---
 
@@ -78,11 +78,11 @@ Bảng 4 dòng sẽ nằm trong `README.md` chính tại repo root:
 | Mô hình | Pretrained | F1 | mAP@50 | mAP@50-95 | Tham số | FPS |
 |---------|-----------|---|--------|-----------|---------|-----|
 | CustomNet | Không | 0,302 | 0,138 | 0,082 | 1,17M | 33,8 |
-| YOLOv8n | COCO | 0,368 | **0,308** | **0,214** | 3,14M | 23,7 |
-| YOLOv8s | COCO | (sau A) | (sau A) | (sau A) | 11,2M | (sau A) |
-| YOLO11s | COCO | (sau B) | (sau B) | (sau B) | 9,4M | (sau B) |
+| YOLOv8n | COCO (train bởi bạn) | 0,368 | **0,308** | **0,214** | 3,14M | 23,7 |
+| YOLOv8s | COCO (train bởi Gia Hân) | (sau A) | (sau A) | (sau A) | 11,2M | (sau A) |
+| YOLO11s | COCO (train bởi Quân) | (sau B) | (sau B) | (sau B) | 9,4M | (sau B) |
 
-*(Cột YOLOv8s do A điền, YOLO11s do B điền, YOLOv8n from-scratch do C điền)*
+*(NOTE: YOLOv8n baseline do bạn train trên CPU 40 epoch; YOLOv8s do Gia Hân; YOLO11s do Quân. Cột mAP@50 sau khi xong sẽ là số thực).* 
 
 Kếtustom CustomNet so sánh với YOLO trên UA-DETRAC đã có (test 971 ảnh) — **không trộn vào bảng trên** (bộ dữ liệu khác: 6 lớp vs 4 lớp).
 
@@ -92,10 +92,10 @@ Kếtustom CustomNet so sánh với YOLO trên UA-DETRAC đã có (test 971 ản
 
 | Người | File then cần commit (chỉ) |
 |-------|---------------------------|
-| A | `experiments/A_yolov8s/README.md`<br>`experiments/A_yolov8s/run.sh`<br>`experiments/A_yolov8s/results/.gitkeep` |
-| B | `experiments/B_yolo11s/README.md`<br>`experiments/B_yolo11s/run.sh`<br>`experiments/B_yolo11s/results/.gitkeep` |
-| C | `experiments/C_scratch/README.md`<br>`experiments/C_scratch/run.sh`<br>`experiments/C_scratch/results/.gitkeep` |
-| Bạn | `customnet/README.md`<br>`customnet/weights/CustomNet_UA-DETRAC_best.pt`<br>`customnet/results/*.csv` |
+| Bạn (Người dùng) | `yolov8/` (weights, results.csv, log train)<br>`docs/RESULTS.md` (nập số liệu khi train xong)<br>`make save-run NAME=vehicle_yolov8n` |
+| Nguyễn Quốc Huy | `customnet/README.md`<br>`customnet/weights/CustomNet_UA-DETRAC_best.pt`<br>`customnet/results/*.csv` |
+| Nguyễn Hoàng Gia Hân | `experiments/A_yolov8s/README.md`<br>`experiments/A_yolov8s/run.sh`<br>`experiments/A_yolov8s/results/.gitkeep` |
+| Nguyễn Hoàng Minh Quân | `experiments/B_yolo11s/README.md`<br>`experiments/B_yolo11s/run.sh`<br>`experiments/B_yolo11s/results/.gitkeep` |
 
 ---
 

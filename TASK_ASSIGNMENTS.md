@@ -1,59 +1,73 @@
 # Nhiệm vụ phân công cho 4 thành viên nhóm
 
-## Tổng quan
-- **Người dùng (Bạn)**: Nhánh CustomNet (CNN tự viết from scratch) — kết quả đã có trên UA-DETRAC.
-- **3 người bạn khác**: Mỗi người một thí nghiệm YOLO trên GPU (RTX 2050 4GB trở lên), cùng dataset Roboflow 6 lớp.
+## 1. Tổng quan dự án
+- **Mục tiêu**: So sánh 4 hướng tiếp cận phát hiện phương tiện: YOLOv8n (train CPU) + CustomNet + YOLOv8s + YOLO11s.
+- **Repo**: `/home/buikiet/Projects/do_an_vehicle_detection_full_customnet/do_an_vehicle_detection_full_customnet`
+- **Dataset**: Roboflow `vehicle-detection-by9xs` (9.211 ảnh, 6 lớp) + UA-DETRAC (4 lớp cho CustomNet).
+- **Máy chủ**: User train YOLOv8n trên CPU; 3 teammate có GPU (RTX 2050 4GB trở lên).
+
+## 2. Phân công chi tiết
+
+| STT | Thành viên | Thí nghiệm | Mục tiêu | Lệnh chạy | Checklist |
+|-----|-----------|-----------|---------|-----------|-----------|
+| **1** | **Bạn (Người dùng)** | YOLOv8n train (CPU) | Train YOLOv8n 40 epoch trên CPU (baseline), nạp metrics vào `docs/RESULTS.md` khi xong | `make train-full` (chạy qua đêm) | ✅ Train xong (epoch 40 xong)<br>✅ Kết quả test -> `docs/RESULTS.md`<br>✅ `make save-run NAME=vehicle_yolov8n`<br>✅ Commit `yolov8/` |
+| **2** | **Nguyễn Quốc Huy** | CustomNet (CNN from-scratch) | Đã có kết quả test UA-DETRAC; đưa số liệu vào bảng so sánh 4 dòng | `make custom-demo`<br>`make train-custom` (nếu cần) | ✅ Kết test UA-DETRAC: F1=0.302, mAP@50=0.138<br>✅ Điền vào bảng 4 dòng cuối README chính<br>✅ Commit `customnet/` |
+| **3** | **Nguyễn Hoàng Gia Hân** | YOLOv8s @640 (TN A) | Tăng độ lớn mô hình so với baseline YOLOv8n | `bash experiments/A_yolov8s/run.sh` (hoặc `make exp-v8s BATCH_S=8`) | ✅ Train xong (không OOM)<br>✅ `make eval-report NAME=v8s_640`<br>✅ `make save-run NAME=v8s_640`<br>✅ Điền bảng kết quả vào README<br>✅ Commit `docs/experiments/A_yolov8s/` |
+| **4** | **Nguyễn Hoàng Minh Quân** | YOLO11s @640 (TN B) | So sánh kiến trúc YOLO11s cùng cỡ với YOLOv8s | `bash experiments/B_yolo11s/run.sh` (hoặc `make exp-yolo11s BATCH_S=8`) | ✅ Train xong<br>✅ `make eval-report NAME=yolo11s_640`<br>✅ `make save-run NAME=yolo11s_640`<br>✅ Điền bảng kết quả vào README<br>✅ Commit `docs/experiments/B_yolo11s/` |
 
 ---
 
-## Phân công chi tiết
+## 3. Quy trình chung cho từng thí nghiệm (Gia Hân & Minh Quân)
 
-| STT | Thành viên | Thí nghiệm | Thư mục | Mục tiêu | Lệnh chạy | Checklist |
-|-----|-----------|-----------|---------|---------|-----------|-----------|
-| 1 | **A** | YOLOv8s @640 (to hơn baseline n) | `experiments/A_yolov8s/` | Đo lường tăng mAP có đáng giá tiền/VRAM không? | `bash experiments/A_yolov8s/run.sh` (hoặc `make exp-v8s BATCH_S=8`) | ✅ Train xong<br>✅ `make eval-report NAME=v8s_640`<br>✅ `make save-run NAME=v8s_640`<br>✅ Điền bảng kết quả vào README<br>✅ Commit `docs/experiments/A_yolov8s/` |
-| 2 | **B** | YOLO11s @640 (cùng cỡ s, thế hệ mới) | `experiments/B_yolo11s/` | So sánh YOLO11s vs YOLOv8s ở cùng độ lớn | `bash experiments/B_yolo11s/run.sh` (hoặc `make exp-yolo11s BATCH_S=8`) | ✅ Train xong<br>✅ `make eval-report NAME=yolo11s_640`<br>✅ `make save-run NAME=yolo11s_640`<br>✅ Điền bảng kết quả vào README<br>✅ Commit `docs/experiments/B_yolo11s/` |
-| 3 | **C** | YOLOv8n from scratch (không pretrained) | `experiments/C_scratch/` | Đo giá trị transfer learning: loss khi train từ đầu | `bash experiments/C_scratch/run.sh` (hoặc `make exp-scratch`) | ✅ Train xong (ghi epoch early-stop)<br>✅ `make eval-report NAME=v8n_scratch`<br>✅ `make save-run NAME=v8n_scratch`<br>✅ Điền bảng kết quả vào README<br>✅ Commit `docs/experiments/C_scratch/` |
-| 4 | **Bạn** | CustomNet (CNN tự train) | `customnet/` | Đề xuất so sánh tham số & metric với YOLO experiments | `make custom-demo`<br>`make train-custom` (nếu cần) | ✅ Kết quả test UA-DETRAC đã có (mAP@50 0.138)<br>✅ Đưa vào bảng so sánh 4 dòng cuối cùng<br>✅ Commit `customnet/` |
+Mỗi teammate chạy trên máy GPU của mình theo luồng này (khuyến dùng `tmux` hoặc `nohup`):
 
----
-
-## Quy trình chung cho từng thí nghiệm YOLO (A/B/C)
-
-Mỗi người chạy theo luồng sau (khuyến nghị dùng `tmux` hoặc `nohup` để không mất tiến độ khi đóng terminal):
-
-### 1. Smoke test (xác nhận CUDA hoạt động)
+### Bước 1: Chuẩn bị environment
 ```bash
-make setup-gpu          # nếu chưa có .venv CUDA
-make train-smoke        # 3 epoch / subset, kiểm tra pipeline
+git clone <url> && cd do_an_vehicle_detection
+cp .env.example .env        # điền ROBOFLOW_APIKEY của chính mình
+make setup-gpu              # tạo .venv với torch CUDA
+make doctor                 # kiểm tra: nên in ra device: auto -> cuda:0
+```
+
+### Bước 2: Smoke test
+```bash
+make train-smoke            # 3 epoch trên subset (~2 phút)
 python yolov8/watch.py --name smoke --once
 ```
 
-### 2. Chạy thí nghiệm chính
+### Bước 3: Chạy thí nghiệm chính
 ```bash
-# Cách nhanh: dùng run.sh có sẵn
-bash experiments/A_yolov8s/run.sh   # hoặc B_yolo11s, C_scratch
+# Cách nhanh (dùng run.sh):
+bash experiments/A_yolov8s/run.sh      # cho Gia Hân (YOLOv8s)
+bash experiments/B_yolo11s/run.sh      # cho Minh Quân (YOLO11s)
 
-# Cách tay (nohup an toàn):
+# Hoặc chạy tay (nohup an toàn):
 nohup make exp-v8s > logs/train_v8s_640.log 2>&1 &
-make watch NAME=v8s_640              # theo dõi realtime ở terminal khác
+make watch NAME=v8s_640                # theo dõi realtime
 ```
 
-### 3. Khi train xong: đánh giá + lưu bằng chứng
+*Lưu ý*: `BATCH_S=8` mặc định cho 4 GB VRAM; GPU ≥6 GB có thể `BATCH_S=16`.
+
+### Bước 4: Khi train xong — Đánh giá + Lưu bằng chứng
 ```bash
-make eval-report NAME=v8s_640       # xuất CSV/JSON metric theo lớp -> outputs/eval/<NAME>/
-make save-run    NAME=v8s_640       # lưu args, metric, biểu đồ, log sạch vào docs/experiments/<NAME>/
+make eval-report NAME=v8s_640       # metric theo lớp -> outputs/eval/<NAME>/
+make save-run    NAME=v8s_640       # lưu bằng chứng -> docs/experiments/<NAME>/
 ```
 
-### 4. Commit bằng chứng (KHÔNG commit outputs/, data/, .venv/)
-```bash
-git add docs/experiments/v8s_640
-git commit -m "docs: kết quả thí nghiệm A (YOLOv8s)"
-# hoặc: git commit -m "exp-A: YOLOv8s @640, batch 8, mAP@50 = xxx"
-```
+### Bước 5: Commit bằng chứng (CHỌN CHIẾN)
+- **CHÊN commit**: Chỉ `docs/experiments/<tên>/` và file innerhalb
+- **KHÔN commit**: `data/`, `outputs/`, `.venv/`, `logs/`
+- Lệnh an toàn:
+  ```bash
+  git status --short
+  # Chỉ thấy changes trong docs/experiments/<tên> -> được commit
+  git add docs/experiments/v8s_640
+  git commit -m "exp-Gia Han: YOLOv8s @640, batch 8, mAP@50 = xxx"
+  ```
 
 ---
 
-## Ghi chú quan trọng về VRAM & batch size
+## 4. Ghi chú quan trọng về VRAM & batch size
 
 | GPU | Khuyến nghị batch size |
 |-----|----------------------|
@@ -65,29 +79,35 @@ Mặc định `Makefile` đã thiết lập `BATCH_S=8` cho 4 GB VRAM.
 
 ---
 
-## Kết quả so sánh cuối cùng (sau khi xong 4 người)
+## 5. Kết quả so sánh cuối cùng (sau khi xong 4 người)
 
 Bảng 4 dòng sẽ nằm trong `README.md` chính:
 
 | Mô hình | Pretrained | F1 | mAP@50 | mAP@50-95 | Tham số | FPS |
 |---------|-----------|---|--------|-----------|---------|-----|
 | CustomNet | Không | 0,302 | 0,138 | 0,082 | 1,17M | 33,8 |
-| YOLOv8n | COCO | 0,368 | **0,308** | **0,214** | 3,14M | 23,7 |
-| YOLOv8s | COCO |  |  |  | 11,2M | |
-| YOLO11s | COCO |  |  |  | 9,4M | |
+| YOLOv8n | COCO (train bởi bạn) | 0,368 | **0,308** | **0,214** | 3,14M | 23,7 |
+| YOLOv8s | COCO (train bởi Gia Hân) | (sau A) | (sau A) | (sau A) | 11,2M | (sau A) |
+| YOLO11s | COCO (train bởi Quân) | (sau B) | (sau B) | (sau B) | 9,4M | (sau B) |
 
-*(Cột YOLOv8s và YOLO11s sẽ điền sau khi experiment xong)*
+*(NOTE: YOLOv8n baseline do bạn train trên CPU 40 epoch; YOLOv8s do Gia Hân; YOLO11s do Quân. Cột mAP@50 sau khi xong sẽ là số thực.)*
+
+Kếtustom CustomNet so sánh với YOLO trên UA-DETRAC đã có (test 971 ảnh) — **không trộn vào bảng trên** (bộ dữ liệu khác: 6 lớp vs 4 lớp).
 
 ---
 
-## Cách mỗi người commit
+## 6. Cách mỗi người commit
 
-1. Chỉ commit vào `docs/experiments/<tên-thí-nghiệm>/` (và file README/run.sh trong experiments/)
-2. **KHÔNG commit**: `data/`, `outputs/`, `.venv/`, `logs/` (đã có `.gitignore`)
+1. Chỉ commit vào thư mục của chính mình:
+   - **Bạn**: `yolov8/`, `docs/RESULTS.md` (nập số liệu), `make save-run NAME=vehicle_yolov8n`
+   - **Huy**: `customnet/` (README, weights, results)
+   - **Gia Hân**: `docs/experiments/A_yolov8s/`
+   - **Quân**: `docs/experiments/B_yolo11s/`
+2. **KHÔN commit**: `data/`, `outputs/` (weights train ra), `.venv/`, `logs/` (đã có `.gitignore`)
 3. Lệnh an toàn:
    ```bash
    git status --short
-   # Chỉ thấy changes trong docs/experiments/<tên> -> được commit
-   git add docs/experiments/<tên>
-   git commit -m "exp-<A/B/C>: kết quả thí nghiệm YOLO @640"
+   # Chỉ thấy changes trong mục của chính mình -> được commit
+   git add <mục-của-bạn>
+   git commit -m "mô tả ngắn gọn kết quả"
    ```
