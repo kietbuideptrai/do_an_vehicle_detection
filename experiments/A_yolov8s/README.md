@@ -26,7 +26,7 @@ seed 0, RTX 2050 4 GB (Windows). Không dừng sớm; epoch tốt nhất là **3
 
 | | Tham số | mAP@50 | mAP@50-95 | Giờ/epoch | Tổng giờ |
 |---|---|---|---|---|---|
-| YOLOv8n (baseline) | 3,0M | _chờ_ | _chờ_ | _chờ_ | _chờ_ |
+| YOLOv8n (baseline) | 3,0M | 0.763 | 0.449 | ~0,21 h (~12,4 phút) | 8,26 h |
 | YOLOv8s | 11,2M | **0.772** | 0.447 | ~0,066 h (~4 phút) | 2,63 h |
 
 Metric test theo lớp (`eval.py --split test`, 919 ảnh):
@@ -43,9 +43,8 @@ Metric test theo lớp (`eval.py --split test`, 919 ảnh):
 
 ## Nhận xét
 
-- **YOLOv8s đạt mAP@50 = 0.773, mAP@50-95 = 0.462** trên tập test 919 ảnh. So với baseline
-  YOLOv8n (đang chờ kết quả CPU) cần cập nhật sau; con số tuyệt đối này đủ để thấy bản `s`
-  học tốt 6 lớp của Roboflow.
+- **YOLOv8s đạt mAP@50 = 0.773, mAP@50-95 = 0.462** trên tập test 919 ảnh, cao hơn baseline
+  YOLOv8n (0.763 / 0.449) khoảng +0.01 mAP@50 và +0.013 mAP@50-95 — cải thiện nhẹ nhưng nhất quán.
 - **Lớp mạnh nhất: `bus`** (mAP@50 0.902, F1 0.833) và `truck` (0.815 / 0.772) — hai lớp có
   hình dạng đặc trưng, ít nhầm với xe con.
 - **Lớp yếu nhất: `motorbike`** (mAP@50 0.728 nhưng recall chỉ 0.601) — bỏ sót khá nhiều xe máy,
@@ -53,9 +52,8 @@ Metric test theo lớp (`eval.py --split test`, 919 ảnh):
   (0.698) vì dễ nhầm với `car`/`microbus`.
 - **Chi phí:** 2,63 giờ cho 40 epoch trên RTX 2050 4 GB, batch 8, ~4 phút/epoch; VRAM đỉnh
   khoảng 1,93 GB nên không OOM. Chưa đo FPS trên cùng máy với baseline nên không so tốc độ.
-- **Kết luận:** YOLOv8s cho mAP@50 test 0.773 — đủ tốt để dùng cho demo/Gradio. Việc chọn bản
-  `s` hay `n` cho demo nên chờ số baseline YOLOv8n cùng split để so trực tiếp; nếu ưu tiên
-  nhẹ và nhanh, bản `n` vẫn là lựa chọn hợp lý.
+- **Kết luận:** YOLOv8s cho mAP@50 test 0.773 (cao hơn YOLOv8n 0.763). Nếu có GPU, bản `s` đáng dùng;
+  nếu ưu tiên nhẹ/CPU, YOLOv8n vẫn là baseline hợp lý vì chênh lệch mAP không lớn.
 
 ## Checklist
 

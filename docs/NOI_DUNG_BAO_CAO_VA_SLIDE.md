@@ -7,17 +7,16 @@ Tài liệu này tổng hợp nội dung sẵn để đưa vào **báo cáo Word
 ---
 
 ## 1. Thông tin chung
-
-- **Tên đề tài:** Nhận dạng phương tiện trong ảnh/video bằng học sâu
+- **Đồ án :** Nhận dạng phương tiện trong ảnh/video bằng học sâu
 - **Môn học:** Máy học (Đồ án cuối kỳ)
-- **Nhóm:** [CẦN CHỐT tên nhóm / số thành viên]
+- **Nhóm:** [20 Vehicle Detection / 4]
 - **Thành viên:**
+  - [Bùi Quyền Kiệt] — YOLOv8n baseline (CPU), tích hợp pipeline/demo, tổng hợp báo cáo
   - Nguyễn Quốc Huy — CustomNet (CNN tự viết, from scratch)
   - Nguyễn Hoàng Gia Hân — Thí nghiệm A: YOLOv8s
   - Nguyễn Hoàng Minh Quân — Thí nghiệm B: YOLO11s
-  - [CẦN CHỐT tên bạn] — YOLOv8n baseline (CPU), tích hợp pipeline/demo
 - **Repo:** `do_an_vehicle_detection`
-- **Ngày báo cáo:** [CẦN CHỐT]
+- **Ngày báo cáo:** [12/12/2026]
 
 ### Thông điệp chính (1 câu)
 Đồ án xây dựng pipeline nhận dạng phương tiện end-to-end (dữ liệu → train → đánh giá → demo) và so sánh hai hướng: **transfer learning (YOLO)** và **tự thiết kế CNN từ đầu (CustomNet)**, qua đó cho thấy transfer learning đạt mAP cao hơn rõ rệt trên bài toán thực tế.
@@ -133,7 +132,7 @@ Dataset -> Split/Prepare -> Train -> best.pt -> Evaluate (val/test)
 |---|---|---:|---:|---:|---:|---|
 | Baseline | YOLOv8n | COCO | 640 | 16 | 40 | CPU Ryzen 7 8845H |
 | TN A (Gia Hân) | YOLOv8s | COCO | 640 | 8 | 40 | RTX 2050 4GB |
-| TN B (Minh Quân) | YOLO11s | COCO | 640 | 8 | 40 | RTX 2050 4GB (dự kiến) |
+| TN B (Minh Quân) | YOLO11s | COCO | 640 | 8 | 40 | RTX 3050 4GB |
 | TN C (repo) | YOLOv8n | Không | 640 | 16 | 40 | GPU (nếu chạy) |
 | CustomNet (Huy) | CustomNet | Không | 640 | 8 | 40 | RTX 3050 Ti 4GB |
 
@@ -162,8 +161,8 @@ Nhận xét:
 |---|---:|---:|---:|---:|
 | YOLOv8n (baseline, CPU) | COCO | 0.7631 | 0.4492 | 8.26 h (CPU Ryzen 7 8845H) |
 | YOLOv8s (TN A) | COCO | 0.7726 | 0.4622 | 2.63 h (RTX 2050 4GB) |
-| YOLO11s (TN B) | COCO | [CẦN CHỐT] | [CẦN CHỐT] | [CẦN CHỐT] |
-| YOLOv8n scratch (TN C) | Không | [CẦN CHỐT] | [CẦN CHỐT] | [CẦN CHỐT] |
+| YOLO11s (TN B) | COCO | 0.774 | 0.466 | 2.88 h (RTX 3050 4GB) |
+| YOLOv8n scratch (TN C, tham khảo repo) | Không | _chưa chạy_ | _chưa chạy_ | _chưa chạy_ |
 
 Nhận xét sơ bộ:
 - YOLOv8s cho mAP cao hơn YOLOv8n một chút (0.7726 vs 0.7631) nhưng model lớn hơn.
@@ -223,12 +222,12 @@ Nhận xét:
 **6.2. Hạn chế**
 - Dataset Roboflow có nguy cơ leakage do frame gần nhau từ cùng video.
 - Lớp hiếm (`truck`, `microbus`, `pickup-van`) có hiệu năng thấp.
-- Máy CPU train chậm; chưa có đủ kết quả TN B/TN C để kết luận đầy đủ.
+- Máy CPU train chậm; TN C (scratch) chưa chạy nên chưa kết luận đầy đủ về transfer learning.
 - Chưa đếm theo hướng/làn, chưa tối ưu triển khai.
 
 **6.3. Hướng phát triển**
 - Bổ sung dữ liệu cho lớp hiếm, augment hợp lý.
-- Hoàn thiện TN B/TN C và so sánh công bằng.
+- Hoàn thiện TN C (scratch) để có so sánh transfer learning đầy đủ.
 - Dùng tracking mạnh hơn (OC-SORT/DeepSORT) và counting theo line/ROI.
 - Export ONNX/TensorRT, đóng gói web/API.
 
@@ -252,7 +251,7 @@ Nhận xét:
 > Mỗi slide có: **Tiêu đề / Nội dung hiển thị / Hình gợi ý / Lời nói**.
 
 ### Slide 1 — Trang bìa
-- **Nội dung:** Nhận dạng phương tiện bằng học sâu (YOLO & CustomNet) | Môn Máy học | Nhóm/Tên SV | GVHD [CẦN CHỐT] | Ngày.
+- **Nội dung:** Nhận dạng phương tiện bằng học sâu (YOLO & CustomNet) | Môn Máy học | Nhóm/Tên SV | GVHD [Nguyễn Thanh Phước] | Ngày.
 - **Hình:** ảnh nền giao thông + box detection (dùng `docs/experiments/v8s_640/val_batch0_pred.jpg` làm nền mờ).
 - **Lời nói:** "Nhóm em xin trình bày đồ án nhận dạng phương tiện trong ảnh/video, tập trung vào so sánh YOLO transfer learning và CNN tự thiết kế."
 
@@ -324,7 +323,7 @@ Nhận xét:
 - **Nội dung:**
   - YOLOv8n CPU: 0.7631 / 0.4492 / 8.26h.
   - YOLOv8s (RTX 2050): 0.7726 / 0.4622 / 2.63h.
-  - YOLO11s: [CẦN CHỐT].
+  - YOLO11s (TN B): 0.774 / 0.466 / 2.88h (RTX 3050).
 - **Hình:** biểu đồ cột mAP@50 và mAP@50-95.
 - **Lời nói:** "Mô hình lớn hơn cải thiện nhẹ; GPU giúp rút ngắn thời gian đáng kể."
 
@@ -355,7 +354,7 @@ Nhận xét:
 - **Nội dung:**
   - Mất cân bằng/lớp khó (microbus, pickup-van).
   - Nguy cơ leakage với dữ liệu trích từ video.
-  - CPU chậm; TN B/C chưa đủ bằng chứng.
+  - CPU chậm; TN C (scratch) chưa có bằng chứng.
   - CustomNet overfit val khi chia video không chuẩn.
 - **Hình:** icon cảnh báo / bảng hạn chế.
 - **Lời nói:** Nêu thẳng hạn chế để tăng độ tin cậy.
@@ -364,7 +363,7 @@ Nhận xét:
 - **Nội dung:**
   - Đã có pipeline + demo + kết quả so sánh.
   - YOLO pretrained phù hợp cho bài toán thực tế.
-  - Hướng phát triển: thêm data, hoàn thiện TN B/C, counting theo làn, ONNX/TensorRT.
+  - Hướng phát triển: thêm data, hoàn thiện TN C, counting theo làn, ONNX/TensorRT.
 - **Hình:** slide tổng kết 3 gạch đầu dòng.
 - **Lời nói:** "Đồ án đáp ứng mục tiêu môn học và có thể mở rộng thành hệ thống đếm xe thực tế."
 
@@ -391,7 +390,7 @@ Nhận xét:
 
 - [ ] Chốt tên nhóm, GVHD, danh sách thành viên.
 - [ ] Chụp screenshot Gradio + video demo tracking.
-- [ ] Chốt số liệu TN B (YOLO11s) nếu Minh Quân hoàn thành; nếu chưa thì ghi rõ "chưa hoàn thành".
+- [x] Đã có số liệu TN B (YOLO11s): mAP@50 0.774, mAP@50-95 0.466 (RTX 3050).
 - [ ] Chèn hình từ `docs/experiments/` và `customnet/results/`.
 - [ ] Xuất báo cáo DOCX theo mục lục Chương 1–6.
 - [ ] Tạo PPT 15–16 slide theo mục 3.

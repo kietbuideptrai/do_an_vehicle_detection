@@ -22,31 +22,27 @@ Lệnh: `make subset && make train-smoke`
 
 ### Train đầy đủ (đã chạy xong)
 
-40 epoch, 7.370 ảnh train / 922 val, `imgsz=640`, batch 16, patience 15, CPU.
+40 epoch, 7.370 ảnh train / 922 val, `imgsz=640`, batch 16, patience 15, CPU. Epoch tốt nhất: 40.
 
-| Lớp | Precision | Recall | mAP@50 | mAP@50-95 |
+| Lớp (val, best epoch) | Precision | Recall | mAP@50 | mAP@50-95 |
 |---|---|---|---|---|
-| all | 0.6871 | 0.7179 | — | 0.7546 / 0.4391 |
-| bus | 0.8204 | 0.8510 | 0.8354 | 0.8876 / 0.5986 |
-| car | 0.6598 | 0.7398 | 0.6943 | 0.7631 / 0.4492 |
-| microbus | 0.3712 | 0.2981 | 0.3278 | 0.2115 / 0.1423 |
-| motorbike | 0.5128 | 0.3894 | 0.4421 | 0.4097 / 0.2015 |
-| pickup-van | 0.4216 | 0.1973 | 0.2817 | 0.2984 / 0.1752 |
-| truck | 0.7381 | 0.6247 | 0.6789 | 0.7123 / 0.4812 |
+| all | 0.6871 | 0.7179 | 0.7546 | 0.4391 |
 
 Lệnh: `make train-full`
 
 ### Test (số liệu chính thức để báo cáo)
 
+Đánh giá trên test 919 ảnh (5.584 instance), `imgsz=640`, `conf=0.001`:
+
 | Lớp | Precision | Recall | F1 | mAP@50 | mAP@50-95 |
 |---|---|---|---|---|---|
-| all | 0.7036 | 0.7135 | 0.7085 | 0.7631 | 0.4492 |
+| **all** | 0.7036 | 0.7135 | 0.7085 | **0.7631** | 0.4492 |
 | bus | 0.8204 | 0.8510 | 0.8354 | 0.8876 | 0.5986 |
-| car | 0.6598 | 0.7398 | 0.6943 | 0.7631 | 0.4492 |
-| microbus | 0.3712 | 0.2981 | 0.3278 | 0.2115 | 0.1423 |
-| motorbike | 0.5128 | 0.3894 | 0.4421 | 0.4097 | 0.2015 |
-| pickup-van | 0.4216 | 0.1973 | 0.2817 | 0.2984 | 0.1752 |
-| truck | 0.7381 | 0.6247 | 0.6789 | 0.7123 | 0.4812 |
+| car | 0.6515 | 0.7405 | 0.6932 | 0.7593 | 0.3898 |
+| microbus | 0.6731 | 0.6942 | 0.6835 | 0.7303 | 0.4409 |
+| motorbike | 0.7010 | 0.5937 | 0.6429 | 0.7013 | 0.2956 |
+| pickup-van | 0.6146 | 0.6611 | 0.6370 | 0.6924 | 0.4078 |
+| truck | 0.7612 | 0.7403 | 0.7506 | 0.8075 | 0.5626 |
 
 Lệnh: `make eval-report` (in bảng theo lớp + lưu `outputs/eval/vehicle_yolov8n/test_per_class.csv`)
 Lần train khác: `make eval-report NAME=v8n_img512` → `outputs/eval/v8n_img512/`
@@ -65,9 +61,9 @@ checksum weights, epoch tốt nhất). Weights không chép vì nặng — chỉ
 > Nên chạy `make save-run` **sau khi train + eval xong** và commit `docs/experiments/` lên GitHub.
 > `outputs/` và `logs/` vẫn nằm trong `.gitignore`.
 
-### Thí nghiệm nhóm (3 người còn lại)
+### Thí nghiệm nhóm (YOLO trên Roboflow 6 lớp)
 
-Ba thí nghiệm song song, mỗi người đổi đúng một biến so với baseline. Lệnh và cách ghi kết quả:
+Các thí nghiệm YOLO chạy trên cùng dataset để so sánh có kiểm soát. Lệnh và cách ghi kết quả:
 [`experiments/README.md`](../experiments/README.md).
 
 | Mô hình | Pretrained | imgsz | Tham số | mAP@50 | mAP@50-95 | Thời gian |
@@ -104,6 +100,25 @@ epoch tốt nhất **34** (mAP@50 = 0.7722). Bằng chứng đầy đủ: [`expe
 | truck | 0.789 | 0.755 | 0.772 | 0.815 | 0.581 |
 
 `motorbike` có recall thấp nhất (0.601) — xe máy nhỏ/che khuất; `bus` và `truck` học tốt nhất.
+
+### YOLO11s — TN B (Roboflow 6 lớp)
+
+Train 40 epoch, batch 8, `imgsz=640`, patience 15, seed 0, RTX 3050 Laptop 4 GB. Không dừng sớm;
+epoch tốt nhất **36** (mAP@50 = 0.7746). Bằng chứng đầy đủ: [`experiments/yolo11s_640/`](experiments/yolo11s_640/).
+
+| Lớp | Precision | Recall | F1 | mAP@50 | mAP@50-95 |
+|---|---|---|---|---|---|
+| **all** | 0.731 | 0.714 | 0.722 | **0.774** | 0.466 |
+| bus | 0.802 | 0.857 | 0.828 | 0.895 | 0.617 |
+| car | 0.695 | 0.708 | 0.702 | 0.760 | 0.396 |
+| microbus | 0.686 | 0.717 | 0.701 | 0.738 | 0.461 |
+| motorbike | 0.781 | 0.585 | 0.669 | 0.741 | 0.330 |
+| pickup-van | 0.631 | 0.698 | 0.663 | 0.704 | 0.422 |
+| truck | 0.793 | 0.716 | 0.752 | 0.808 | 0.568 |
+
+So với TN A (YOLOv8s), YOLO11s gần như hòa (chênh +0,001 mAP@50, +0,004 mAP@50-95) nhưng nhẹ hơn
+(9,4M vs 11,2M tham số). `motorbike` có recall thấp tương tự TN A (0.585), cho thấy đây là lớp khó
+do vật thể nhỏ/đông.
 
 ## 2. CustomNet vs YOLO — UA-DETRAC (4 lớp)
 

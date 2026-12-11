@@ -2,7 +2,7 @@
 
 ## 1. Tổng quan dự án
 - **Mục tiêu**: So sánh 4 hướng tiếp cận phát hiện phương tiện: YOLOv8n (train CPU) + CustomNet + YOLOv8s + YOLO11s.
-- **Repo**: `/home/buikiet/Projects/do_an_vehicle_detection_full_customnet/do_an_vehicle_detection_full_customnet`
+- **Repo**: `do_an_vehicle_detection` (thư mục repo hiện tại)
 - **Dataset**: Roboflow `vehicle-detection-by9xs` (9.211 ảnh, 6 lớp: bus, car, microbus, motorbike, pickup-van, truck) + UA-DETRAC (4 lớp cho CustomNet).
 - **Máy chủ**: User train YOLOv8n trên CPU; 3 teammate có GPU (RTX 2050 4GB trở lên).
 - **Kết thúc**: Sau khi train + eval + save-run xong → làm phẳng folder → nhập metrics vào `docs/RESULTS.md`.
@@ -13,7 +13,7 @@
 
 | STT | Thành viên | Thí nghiệm | Mục tiêu | Lệnh chạy | Checklist |
 |-----|-----------|-----------|---------|-----------|-----------|
-| **1** | **Bạn (Người dùng)** | YOLOv8n train (CPU) | Train YOLOv8n 40 epoch trên CPU (baseline), nạp metrics vào `docs/RESULTS.md` khi xong | `make train-full` (chạy qua đêm) | ✅ Train xong (epoch 40 xong)<br>✅ Kết quả test -> `docs/RESULTS.md`<br>✅ `make save-run NAME=vehicle_yolov8n`<br>✅ Commit `yolov8/` |
+| **1** | **Bạn (Bùi Anh Kiệt / xác nhận tên)** | YOLOv8n train (CPU) | Train YOLOv8n 40 epoch trên CPU (baseline), nạp metrics vào `docs/RESULTS.md` khi xong | `make train-full` (chạy qua đêm) | ✅ Train xong (epoch 40 xong)<br>✅ Kết quả test -> `docs/RESULTS.md`<br>✅ `make save-run NAME=vehicle_yolov8n`<br>✅ Commit `yolov8/` |
 | **2** | **Nguyễn Quốc Huy** | CustomNet (CNN from-scratch) | Đã có kết quả test UA-DETRAC; đưa số liệu vào bảng so sánh 4 dòng | `make custom-demo`<br>`make train-custom` (nếu cần) | ✅ Kết test UA-DETRAC: F1=0.302, mAP@50=0.138<br>✅ Điền vào bảng 4 dòng cuối README chính<br>✅ Commit `customnet/` |
 | **3** | **Nguyễn Hoàng Gia Hân** | YOLOv8s @640 (TN A) | Tăng độ lớn mô hình so với baseline YOLOv8n | `bash experiments/A_yolov8s/run.sh` (hoặc `make exp-v8s BATCH_S=8`) | ✅ Train xong (không OOM)<br>✅ `make eval-report NAME=v8s_640`<br>✅ `make save-run NAME=v8s_640`<br>✅ Điền bảng kết quả vào README<br>✅ Commit `docs/experiments/A_yolov8s/` |
 | **4** | **Nguyễn Hoàng Minh Quân** | YOLO11s @640 (TN B) | So sánh kiến trúc YOLO11s cùng cỡ với YOLOv8s | `bash experiments/B_yolo11s/run.sh` (hoặc `make exp-yolo11s BATCH_S=8`) | ✅ Train xong<br>✅ `make eval-report NAME=yolo11s_640`<br>✅ `make save-run NAME=yolo11s_640`<br>✅ Điền bảng kết quả vào README<br>✅ Commit `docs/experiments/yolo11s_640/` |
@@ -57,9 +57,9 @@ make eval-report NAME=v8s_640       # metric theo lớp -> outputs/eval/<NAME>/
 make save-run    NAME=v8s_640       # lưu bằng chứng -> docs/experiments/<NAME>/
 ```
 
-### Bước 5: Commit bằng chứng (CHỌN CHIẾN)
-- **CHÊN commit**: Chỉ `docs/experiments/<tên>/` và file innerhalb
-- **KHÔN commit**: `data/`, `outputs/`, `.venv/`, `logs/` (đã có `.gitignore`)
+### Bước 5: Commit bằng chứng
+- **Nên commit**: chỉ `docs/experiments/<tên>/` và file tài liệu liên quan
+- **Không commit**: `data/`, `outputs/`, `.venv/`, `logs/` (đã có `.gitignore`)
 - Lệnh an toàn:
   ```bash
   git status --short
@@ -82,20 +82,27 @@ Mặc định `Makefile` đã thiết lập `BATCH_S=8` cho 4 GB VRAM.
 
 ---
 
-## 5. Kết quả so sánh cuối cùng (sau khi xong 4 người)
+## 5. Kết quả so sánh cuối cùng
 
-Bảng 4 dòng sẽ nằm trong `README.md` chính:
+### A. Roboflow 6 lớp (kết quả chính, cùng dataset)
 
-| Mô hình | Pretrained | F1 | mAP@50 | mAP@50-95 | Tham số | FPS |
-|---------|-----------|---|--------|-----------|---------|-----|
-| CustomNet | Không | 0,302 | 0,138 | 0,082 | 1,17M | 33,8 |
-| YOLOv8n | COCO (train bởi bạn) | 0,368 | **0,308** | **0,214** | 3,14M | 23,7 |
-| YOLOv8s | COCO (train bởi Gia Hân) | 0,722 | **0.773** | 0.462 | 11,2M | (chưa đo) |
-| YOLO11s | COCO (train bởi Quân) | 0,722 | **0,774** | 0,466 | 9,4M | 20,1 (inference, FP16) |
+| Mô hình | Người phụ trách | Pretrained | F1 | mAP@50 | mAP@50-95 | Tham số | Ghi chú |
+|---|---|---:|---:|---:|---:|---:|---|
+| YOLOv8n (baseline) | Kiệt | COCO | 0.709 | 0.763 | 0.449 | 3.0M | CPU 8.26h |
+| YOLOv8s (TN A) | Gia Hân | COCO | 0.722 | 0.773 | 0.462 | 11.2M | RTX 2050 2.63h |
+| YOLO11s (TN B) | Minh Quân | COCO | 0.722 | 0.774 | 0.466 | 9.4M | RTX 3050 2.88h |
 
-*(NOTE: YOLOv8n baseline do bạn train trên CPU 40 epoch; YOLOv8s do Gia Hân (RTX 2050); YOLO11s do Quân (RTX 3050). TN A và TN B gần như hòa nhau (0,773/0,462 vs 0,774/0,466), YOLO11s nhẹ hơn. FPS YOLO11s đo trên RTX 3050, batch 1, imgsz 640: 6,0 FPS inference FP32, 20,1 FPS khi bật FP16; chưa so trực tiếp với FPS CustomNet đo trên UA-DETRAC.)*
+*Nguồn số liệu: `docs/RESULTS.md` và `docs/experiments/*/eval_test_summary.json`.*
 
-Kết quả CustomNet so sánh với YOLO trên UA-DETRAC đã có (test 971 ảnh) — **không trộn vào bảng trên** (bộ dữ liệu khác: 6 lớp vs 4 lớp).
+### B. UA-DETRAC 4 lớp (so sánh CustomNet vs YOLO, khác dataset)
+
+| Mô hình | Người phụ trách | Pretrained | F1 | mAP@50 | mAP@50-95 | Tham số | FPS |
+|---|---|---:|---:|---:|---:|---:|---:|
+| CustomNet | Huy | Không | 0.302 | 0.138 | 0.082 | 1.17M | 33.8 |
+| YOLOv8n | (đối chứng) | COCO | 0.368 | 0.308 | 0.214 | 3.14M | 23.7 |
+| YOLO11n | (đối chứng) | COCO | 0.347 | 0.292 | 0.202 | 2.61M | 18.9 |
+
+**Không trộn bảng A và B** vì khác dataset/số lớp/mục tiêu đo.
 
 ---
 
@@ -106,7 +113,7 @@ Kết quả CustomNet so sánh với YOLO trên UA-DETRAC đã có (test 971 ả
    - **Huy**: `customnet/` (README, weights, results)
    - **Gia Hân**: `docs/experiments/A_yolov8s/`
    - **Quân**: `docs/experiments/B_yolo11s/`
-2. **KHÔN commit**: `data/`, `outputs/` (weights train ra), `.venv/`, `logs/` (đã có `.gitignore`)
+2. **Không commit**: `data/`, `outputs/` (weights train ra), `.venv/`, `logs/` (đã có `.gitignore`)
 3. Lệnh an toàn:
    ```bash
    git status --short
