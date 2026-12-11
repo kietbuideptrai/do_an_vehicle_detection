@@ -26,8 +26,13 @@ def download_dataset(
         raise RuntimeError("Chưa cài roboflow. Xem README để cài với --no-deps.") from exc
 
     key = api_key or CONFIG.require_api_key()
-    target = Path(location).expanduser() if location else CONFIG.data_dir
-    target.mkdir(parents=True, exist_ok=True)
+    # Roboflow SDK bỏ qua tải nếu thư mục đích đã tồn tại, nên phải trỏ vào
+    # thư mục con chưa có (data/<dataset>-<version>) và để SDK tự tạo.
+    target = (
+        Path(location).expanduser()
+        if location
+        else CONFIG.data_dir / f"{CONFIG.dataset}-{version or CONFIG.version}"
+    )
 
     rf = Roboflow(api_key=key)
     project = rf.workspace(CONFIG.workspace).project(CONFIG.dataset)

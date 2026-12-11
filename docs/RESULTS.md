@@ -62,8 +62,17 @@ Ba thí nghiệm song song, mỗi người đổi đúng một biến so với b
 |---|---|---|---|---|---|---|
 | YOLOv8n (baseline, CPU) | COCO | 640 | 3,0M | _chờ_ | _chờ_ | _chờ_ |
 | YOLOv8s — TN A | COCO | 640 | 11,2M | **0.773** | 0.462 | 2,63 h (RTX 2050 4 GB) |
-| YOLO11s — TN B | COCO | 640 | 9,4M | _chờ_ | _chờ_ | _chờ_ |
+| **YOLO11s — TN B** | COCO | 640 | 9,4M | **0,774** | **0,466** | **2,88 h (RTX 3050)** |
 | YOLOv8n — TN C (GPU) | không | 640 | 3,0M | _chờ_ | _chờ_ | _chờ_ |
+
+TN A (YOLOv8s, test 919 ảnh): P 0,708 · R 0,736 · F1 0,722 · **mAP@50 0,773 / mAP@50-95 0,462**.
+TN B (YOLO11s, cùng split): P 0,731 · R 0,714 · F1 0,722 · **mAP@50 0,774 / mAP@50-95 0,466**.
+Hai mô hình gần như hòa nhau (chênh 0,001 mAP@50 và 0,004 mAP@50-95), trong khi YOLO11s nhẹ hơn
+(9,4M vs 11,2M tham số; 21,5 vs 28,6 GFLOPs). Không so tốc độ/thời gian train trực tiếp vì TN A chạy
+trên RTX 2050 còn TN B trên RTX 3050. Chi tiết và nhận xét:
+[`experiments/A_yolov8s/`](../experiments/A_yolov8s/), [`experiments/B_yolo11s/`](../experiments/B_yolo11s/);
+bằng chứng thô: [`docs/experiments/v8s_640/`](experiments/v8s_640/) và
+[`docs/experiments/yolo11s_640/`](experiments/yolo11s_640/).
 
 Sau khi có đủ weights: `make eval-runs` chạy eval test + lưu bằng chứng cho cả 4 lần train.
 

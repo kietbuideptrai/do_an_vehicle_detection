@@ -1,0 +1,15 @@
+{
+  "weights": "outputs\\yolo11s_640\\weights\\best.pt",
+  "split": "test",
+  "images": 190,
+  "batch": 1,
+  "imgsz": 640,
+  "device": "0",
+  "half": true,
+  "fps_end_to_end": 17.17,
+  "ms_per_image_end_to_end": 58.24,
+  "fps_inference": 20.14,
+  "ms_inference": 49.64,
+  "ms_preprocess": 0.78,
+  "ms_postprocess": 0.92
+}
