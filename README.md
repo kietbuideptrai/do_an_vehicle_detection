@@ -19,11 +19,11 @@ CustomNet vs YOLO trên UA-DETRAC (test 971 ảnh):
 | YOLOv8n | COCO | 0,368 | **0,308** | **0,214** | 3,14M | 23,7 |
 | YOLO11n | COCO | 0,347 | 0,292 | 0,202 | 2,61M | 18,9 |
 
-YOLOv8n trên Roboflow 6 lớp: số liệu đầy đủ trong [`docs/RESULTS.md`](docs/RESULTS.md) (cập nhật khi
-train xong). Giải thích metric và cách tái lập cũng nằm trong file đó.
-
-YOLO11s (TN B) trên Roboflow 6 lớp, test 919 ảnh: **mAP@50 0,774 · mAP@50-95 0,466** (9,4M tham số,
-train 2,88 h trên RTX 3050). Chi tiết và nhận xét: [`experiments/B_yolo11s/`](experiments/B_yolo11s/).
+YOLO trên Roboflow 6 lớp (test 919 ảnh): TN A — **YOLOv8s** đạt **mAP@50 0,773** / mAP@50-95 0,462
+(40 epoch, RTX 2050); TN B — **YOLO11s** đạt **0,774** / 0,466 (40 epoch, RTX 3050). Hai mô hình gần
+như hòa nhau, YOLO11s nhẹ hơn (9,4M vs 11,2M tham số). Chi tiết và bằng chứng:
+[`experiments/A_yolov8s/`](experiments/A_yolov8s/), [`experiments/B_yolo11s/`](experiments/B_yolo11s/).
+Giải thích metric, bảng đầy đủ và cách tái lập: [`docs/RESULTS.md`](docs/RESULTS.md).
 
 ## Bắt đầu nhanh
 

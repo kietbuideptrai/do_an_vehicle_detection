@@ -43,12 +43,12 @@ Ghi chú thực tế: lần chạy dùng `workers=0` (thay vì 4) vì `workers>0
 
 ## Kết quả (test set, 919 ảnh, 5584 instances)
 
-So sánh với TN A (cùng cỡ `s`, cùng imgsz 640): TN A chưa có kết quả trong repo (`outputs/v8s_640/` chưa tồn tại) nên chỉ ghi số của YOLO11s; cần bổ sung cột TN A khi có.
+So sánh với TN A (YOLOv8s, cùng cỡ `s`, cùng imgsz 640; TN A train trên RTX 2050 4 GB):
 
-| | Tham số | GFLOPs | mAP@50 | mAP@50-95 | Tổng giờ |
-|---|---:|---:|---:|---:|---:|
-| YOLOv8s (TN A) | 11,2M | 28,6 | _chưa có_ | _chưa có_ | _chưa có_ |
-| **YOLO11s (TN B)** | **9,4M** | **21,5** | **0,774** | **0,466** | **2,88** |
+| | Tham số | GFLOPs | Precision | Recall | F1 | mAP@50 | mAP@50-95 | Tổng giờ |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| YOLOv8s (TN A) | 11,2M | 28,6 | 0,708 | 0,736 | 0,722 | 0,773 | 0,462 | 2,63 (RTX 2050) |
+| **YOLO11s (TN B)** | **9,4M** | **21,5** | **0,731** | 0,714 | **0,722** | **0,774** | **0,466** | **2,88** (RTX 3050) |
 
 Metric theo lớp (từ `python yolov8/eval.py --split test --weights outputs/yolo11s_640/weights/best.pt`):
 
@@ -66,9 +66,10 @@ Metric theo lớp (từ `python yolov8/eval.py --split test --weights outputs/yo
 
 - **YOLO11s đạt mAP@50 0,774 / mAP@50-95 0,466 trên test** (val best epoch 36: 0,775 / 0,451), cho thấy transfer learning từ COCO hoạt động tốt trên bộ 6 lớp phương tiện VN.
 - Lớp dễ nhất: `bus` (mAP@50 0,895) và `truck` (0,808) — vật thể lớn, đặc trưng rõ. Lớp khó nhất: `pickup-van` (0,704) và `microbus` (0,738) do dễ nhầm với `car`/`truck`; `motorbike` recall thấp (0,585) dù precision cao (0,781) → mô hình bỏ sót xe máy nhỏ/đông.
-- So với baseline YOLOv8n (CPU, cùng data): YOLO11s nhỉnh hơn (0,774 vs 0,763 mAP@50; 0,466 vs 0,449 mAP@50-95), nhưng đây là **khác cả cỡ lẫn thế hệ** nên không dùng để kết luận kiến trúc; kết luận kiến trúc phải chờ TN A (YOLOv8s cùng cỡ).
-- Về hiệu quả: YOLO11s nhỏ hơn YOLOv8s (9,4M/21,5 GFLOPs vs 11,2M/28,6 GFLOPs) nên kỳ vọng nhanh hơn/nhẹ hơn; chưa đo được FPS so sánh trực tiếp với v8s trên cùng máy vì TN A chưa chạy. Đo trên máy này (RTX 3050 4 GB, batch 1, imgsz 640, 190 ảnh test): **5,7 FPS end-to-end FP32** (175,8 ms/ảnh) và **17,2 FPS end-to-end FP16** (58,2 ms/ảnh, inference 20,1 FPS) — đủ cho demo/near-real-time khi bật half, chưa đạt 30 FPS ở FP32.
-- **Hạn chế:** chỉ 1 lần chạy (1 seed), `workers=0` do giới hạn pagefile Windows, TN A chưa có nên chưa trả lời được câu hỏi "YOLO11s có tốt hơn YOLOv8s cùng cỡ không?". Cần bổ sung TN A và (nếu có thời gian) đo FPS cả hai trên cùng máy.
+- So với baseline YOLOv8n (CPU, cùng data): YOLO11s nhỉnh hơn (0,774 vs 0,763 mAP@50; 0,466 vs 0,449 mAP@50-95), nhưng đây là **khác cả cỡ lẫn thế hệ** nên không dùng để kết luận kiến trúc.
+- **So với TN A (YOLOv8s cùng cỡ) — câu trả lời chính:** hai mô hình gần như hòa nhau trên test (YOLO11s 0,774/0,466 vs YOLOv8s 0,773/0,462; chênh 0,001 mAP@50 và 0,004 mAP@50-95, dưới mức nhiễu giữa các seed). YOLO11s có precision cao hơn (0,731 vs 0,708) nhưng recall thấp hơn (0,714 vs 0,736); F1 bằng nhau (0,722). Theo lớp, YOLO11s nhỉnh ở `motorbike` (0,741 vs 0,728) và `pickup-van` (0,704 vs 0,698), kém hơn ở `bus` (0,895 vs 0,902) và `truck` (0,808 vs 0,815). → **Nâng cấp kiến trúc YOLOv8s → YOLO11s không tạo khác biệt độ chính xác có ý nghĩa trên dataset này**; lợi ích thực tế là mô hình nhẹ hơn (9,4M vs 11,2M tham số; 21,5 vs 28,6 GFLOPs) nên phù hợp máy yếu hơn.
+- Về hiệu quả: YOLO11s nhẹ hơn YOLOv8s (9,4M/21,5 GFLOPs vs 11,2M/28,6 GFLOPs). Chưa so FPS trực tiếp với TN A vì TN A chưa đo FPS và chạy trên GPU khác (RTX 2050). Đo trên máy này (RTX 3050 4 GB, batch 1, imgsz 640, 190 ảnh test): **5,7 FPS end-to-end FP32** (175,8 ms/ảnh) và **17,2 FPS end-to-end FP16** (58,2 ms/ảnh, inference 20,1 FPS) — đủ cho demo/near-real-time khi bật half, chưa đạt 30 FPS ở FP32.
+- **Hạn chế:** chỉ 1 lần chạy (1 seed) mỗi thí nghiệm; `workers=0` do giới hạn pagefile Windows; TN A và TN B chạy trên hai GPU khác nhau (RTX 2050 vs RTX 3050) nên không so trực tiếp thời gian train/FPS. Muốn kết luận chắc hơn cần chạy nhiều seed và đo FPS cả hai trên cùng máy.
 
 ## Checklist
 

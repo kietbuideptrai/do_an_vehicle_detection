@@ -90,10 +90,10 @@ Bảng 4 dòng sẽ nằm trong `README.md` chính:
 |---------|-----------|---|--------|-----------|---------|-----|
 | CustomNet | Không | 0,302 | 0,138 | 0,082 | 1,17M | 33,8 |
 | YOLOv8n | COCO (train bởi bạn) | 0,368 | **0,308** | **0,214** | 3,14M | 23,7 |
-| YOLOv8s | COCO (train bởi Gia Hân) | (sau A) | (sau A) | (sau A) | 11,2M | (sau A) |
+| YOLOv8s | COCO (train bởi Gia Hân) | 0,722 | **0.773** | 0.462 | 11,2M | (chưa đo) |
 | YOLO11s | COCO (train bởi Quân) | 0,722 | **0,774** | 0,466 | 9,4M | 20,1 (inference, FP16) |
 
-*(NOTE: YOLOv8n baseline do bạn train trên CPU 40 epoch; YOLOv8s do Gia Hân; YOLO11s do Quân. Cột mAP@50 sau khi xong sẽ là số thực. FPS của YOLO11s đo trên RTX 3050, batch 1, imgsz 640: 6,0 FPS inference FP32, 20,1 FPS khi bật FP16 — không so trực tiếp với FPS CustomNet đo trên UA-DETRAC.)*
+*(NOTE: YOLOv8n baseline do bạn train trên CPU 40 epoch; YOLOv8s do Gia Hân (RTX 2050); YOLO11s do Quân (RTX 3050). TN A và TN B gần như hòa nhau (0,773/0,462 vs 0,774/0,466), YOLO11s nhẹ hơn. FPS YOLO11s đo trên RTX 3050, batch 1, imgsz 640: 6,0 FPS inference FP32, 20,1 FPS khi bật FP16; chưa so trực tiếp với FPS CustomNet đo trên UA-DETRAC.)*
 
 Kết quả CustomNet so sánh với YOLO trên UA-DETRAC đã có (test 971 ảnh) — **không trộn vào bảng trên** (bộ dữ liệu khác: 6 lớp vs 4 lớp).
 
