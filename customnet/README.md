@@ -1,8 +1,11 @@
 # CustomNet — CNN phát hiện phương tiện tự viết
 
 Nhánh **mô hình tự train from scratch** của đồ án: không dùng bất kỳ trọng số pretrained nào.
-Dataset là **UA-DETRAC** (CCTV giao thông, 4 lớp `car, bus, truck, van`), khác bộ Roboflow 6 lớp
-của nhánh YOLO — nên **không so trực tiếp số liệu giữa hai nhánh**.
+
+- Mặc định: **UA-DETRAC** (CCTV giao thông, 4 lớp `car, bus, truck, van`).
+- Đã hỗ trợ train trên **dataset YOLO khác** (vd. Roboflow 6 lớp của đồ án) bằng `--data`.
+
+> UA-DETRAC và Roboflow là hai bộ dữ liệu khác nhau, nên **không so trực tiếp số liệu giữa hai nhánh/dataset**.
 
 ## Kết quả (test UA-DETRAC, 971 ảnh / 100 sequence)
 

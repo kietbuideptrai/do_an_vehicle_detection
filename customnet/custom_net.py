@@ -20,8 +20,10 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torchvision.ops import nms
 
-CLASS_NAMES = ["car", "bus", "truck", "van"]
-NUM_CLASSES = len(CLASS_NAMES)
+# Mặc định UA-DETRAC (4 lớp) để tương thích ngược; checkpoint tự train có thể mang `names` riêng.
+DEFAULT_CLASS_NAMES = ["car", "bus", "truck", "van"]
+CLASS_NAMES = list(DEFAULT_CLASS_NAMES)
+NUM_CLASSES = len(DEFAULT_CLASS_NAMES)
 DEFAULT_WIDTH = (32, 64, 128, 192)
 MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
@@ -83,7 +85,7 @@ def load_model(weights: str | Path, device: str = "cpu"):
             "File trọng số không đúng định dạng CustomNet (thiếu khóa 'model')."
         )
 
-    names = ckpt.get("names", CLASS_NAMES)
+    names = ckpt.get("names", DEFAULT_CLASS_NAMES)
     width = tuple(ckpt.get("width", DEFAULT_WIDTH))
     model = CustomDetector(num_classes=len(names), width=width)
     model.load_state_dict(ckpt["model"])
@@ -191,12 +193,22 @@ def predict_image(model, img: np.ndarray, device: str = "cpu", conf_thresh: floa
     return boxes, scores.cpu().numpy(), classes.cpu().numpy()
 
 
+# Màu mặc định cho 4 lớp UA-DETRAC; dataset khác sẽ tự sinh màu theo class id.
 COLORS = {
     0: (60, 220, 60),    # car  - xanh lá
     1: (0, 165, 255),    # bus  - cam
     2: (255, 200, 0),    # truck - xanh lơ
     3: (230, 80, 220),   # van  - tím
 }
+
+
+def _color_for_class(cls: int):
+    if cls in COLORS:
+        return COLORS[cls]
+    # deterministic color for unseen class ids
+    rng = np.random.default_rng(cls * 9973 + 17)
+    c = rng.integers(60, 256, size=3)
+    return int(c[0]), int(c[1]), int(c[2])
 
 
 def draw_boxes(img: np.ndarray, boxes: np.ndarray, scores: np.ndarray, classes: np.ndarray,
@@ -209,7 +221,7 @@ def draw_boxes(img: np.ndarray, boxes: np.ndarray, scores: np.ndarray, classes: 
     scale = max(0.45, min(w, h) / 1000)
     for box, score, cls in zip(boxes, scores, classes):
         x1, y1, x2, y2 = [int(round(v)) for v in box]
-        color = COLORS.get(int(cls), (0, 255, 0))
+        color = _color_for_class(int(cls))
         cv2.rectangle(out, (x1, y1), (x2, y2), color, thickness)
         label = f"{names[int(cls)]} {score:.2f}"
         (tw, th), base = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, scale, max(1, thickness - 1))

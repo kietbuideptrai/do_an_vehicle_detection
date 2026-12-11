@@ -144,15 +144,15 @@ Dataset -> Split/Prepare -> Train -> best.pt -> Evaluate (val/test)
 |---|---:|---:|---:|---:|---:|
 | all | 0.7036 | 0.7135 | 0.7085 | 0.7631 | 0.4492 |
 | bus | 0.8204 | 0.8510 | 0.8354 | 0.8876 | 0.5986 |
-| car | 0.6598 | 0.7398 | 0.6943 | 0.7631 | 0.4492 |
-| microbus | 0.3712 | 0.2981 | 0.3278 | 0.2115 | 0.1423 |
-| motorbike | 0.5128 | 0.3894 | 0.4421 | 0.4097 | 0.2015 |
-| pickup-van | 0.4216 | 0.1973 | 0.2817 | 0.2984 | 0.1752 |
-| truck | 0.7381 | 0.6247 | 0.6789 | 0.7123 | 0.4812 |
+| car | 0.6515 | 0.7405 | 0.6932 | 0.7593 | 0.3898 |
+| microbus | 0.6731 | 0.6942 | 0.6835 | 0.7303 | 0.4409 |
+| motorbike | 0.7010 | 0.5937 | 0.6429 | 0.7013 | 0.2956 |
+| pickup-van | 0.6146 | 0.6611 | 0.6370 | 0.6924 | 0.4078 |
+| truck | 0.7612 | 0.7403 | 0.7506 | 0.8075 | 0.5626 |
 
 Nhận xét:
-- `bus` và `car` đạt kết quả tốt nhất (nhiều dữ liệu, đặc trưng rõ).
-- `microbus`, `pickup-van`, `motorbike` thấp hơn do khó phân biệt / kích thước nhỏ / ít dữ liệu.
+- `bus` đạt tốt nhất (mAP@50 0.888); `truck` và `car` cũng cao.
+- `motorbike` và `pickup-van` thấp hơn (vật thể nhỏ/đa dạng bối cảnh); `microbus` trung bình-khá.
 - mAP tổng bị chi phối bởi lớp `car` (nhiều box nhất) → cần nhìn cả bảng theo lớp.
 
 **4.2. So sánh các thí nghiệm YOLO (Roboflow)**
@@ -316,8 +316,8 @@ Nhận xét:
 ### Slide 9 — Kết quả YOLOv8n baseline (chính)
 - **Nội dung (bảng rút gọn):**
   - all: P 0.704, R 0.714, F1 0.709, mAP@50 0.763, mAP@50-95 0.449.
-  - Tốt: bus (mAP@50 0.888), car (0.763), truck (0.712).
-  - Khó: microbus (0.212), pickup-van (0.298), motorbike (0.410).
+  - Tốt: bus (mAP@50 0.888), truck (0.808), car (0.759).
+  - Khó hơn: pickup-van (0.692), motorbike (0.701), microbus (0.730) — thấp hơn bus/car nhưng không quá tệ.
 - **Hình:** `docs/experiments/vehicle_yolov8n/confusion_matrix_normalized.png`.
 - **Lời nói:** Giải thích lớp hiếm/nhỏ/giống nhau gây khó.
 
@@ -335,7 +335,7 @@ Nhận xét:
   - YOLOv8n: F1 0.368, mAP@50 0.308, 3.14M, 23.7 FPS.
   - YOLO11n: F1 0.347, mAP@50 0.292.
 - **Hình:** `customnet/results/predictions.png`.
-- **Lời nói:** "CustomNet nhanh/nhẹ nhưng kém chính xác; YOLO pretrained thắng rõ về chất lượng."
+- **Lời nói:** "CustomNet nhanh/nhẹ nhưng kém chính xác; YOLO pretrained thắng rõ về chất lượng. Trong demo, nhóm cho chọn cả 2 loại model để minh họa sự khác biệt."
 
 ### Slide 12 — Trực quan kết quả train
 - **Nội dung:**
@@ -347,17 +347,17 @@ Nhận xét:
 ### Slide 13 — Demo ứng dụng
 - **Nội dung:**
   - Gradio: Ảnh/Webcam/Video.
-  - Tracking ByteTrack: đếm xe không trùng ID.
-  - Có thể chọn model, conf, IoU.
+  - Chọn model YOLO tự train (outputs/experiments) hoặc CustomNet tự viết; có ô nhập đường dẫn weights thủ công + nút refresh.
+  - Tracking ByteTrack: đếm xe không trùng ID (YOLO).
 - **Hình:** **[TODO: screenshot Gradio — tab Ảnh/Webcam/Video (box + bảng đếm JSON/count)]**; **[TODO: screenshot/video/gif demo tracking ByteTrack (ID + unique counts)]**.
-- **Lời nói:** Demo live 30–60s: upload ảnh → chỉnh conf → bật tracking video.
+- **Lời nói:** Demo live 30–60s: chọn model (YOLO/CustomNet) → upload ảnh → chỉnh conf → bật tracking video (YOLO).
 
 ### Slide 14 — Hạn chế & bài học
 - **Nội dung:**
-  - Mất cân bằng/lớp khó (microbus, pickup-van).
+  - Mất cân bằng/lớp khó (microbus, pickup-van, motorbike nhỏ/che khuất).
   - Nguy cơ leakage với dữ liệu trích từ video.
   - CPU chậm; TN C (scratch) chưa có bằng chứng.
-  - CustomNet overfit val khi chia video không chuẩn.
+  - CustomNet overfit val khi chia video không chuẩn (val cao, test thấp).
 - **Hình:** icon cảnh báo / bảng hạn chế.
 - **Lời nói:** Nêu thẳng hạn chế để tăng độ tin cậy.
 
@@ -373,6 +373,8 @@ Nhận xét:
 - **Nội dung:** link repo/tài liệu, cảm ơn, Q&A.
 - **Hình:** QR repo (nếu có) hoặc logo công cụ.
 - **Lời nói:** Mời câu hỏi.
+
+> Ghi chú kỹ thuật cho demo: model YOLO tự train đặt trong `outputs/` hoặc `experiments/` sẽ tự hiện trong dropdown; CustomNet dùng `customnet/weights/CustomNet_UA-DETRAC_best.pt` (4 lớp UA-DETRAC, không tracking).
 
 ---
 
@@ -390,7 +392,7 @@ Nhận xét:
 
 ## 5. Checklist nộp / thuyết trình
 
-- [ ] Chốt tên nhóm, GVHD, danh sách thành viên.
+- [x] Chốt tên nhóm, GVHD, danh sách thành viên.
 - [ ] Chụp screenshot Gradio + video demo tracking. **[TODO]**
 - [x] Đã có số liệu TN B (YOLO11s): mAP@50 0.774, mAP@50-95 0.466 (RTX 3050).
 - [ ] Chèn hình từ `docs/experiments/` và `customnet/results/` (kèm TODO chỗ thiếu demo).

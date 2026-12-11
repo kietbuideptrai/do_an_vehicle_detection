@@ -75,6 +75,10 @@ class Config:
     sample_image: Path = _env_path("SAMPLE_IMAGE", PROJECT_ROOT / "assets" / "sample_traffic.jpg")
 
     @property
+    def project_root(self) -> Path:
+        return PROJECT_ROOT
+
+    @property
     def trained_weights(self) -> Path:
         return self.output_dir / "vehicle_yolov8n" / "weights" / "best.pt"
 

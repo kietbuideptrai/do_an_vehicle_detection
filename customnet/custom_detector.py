@@ -36,11 +36,82 @@ except NameError:  # khi chạy trong notebook
     ROOT = Path.cwd()
     if not (ROOT / "data" / "ua-detrac").is_dir() and (ROOT.parent / "data" / "ua-detrac").is_dir():
         ROOT = ROOT.parent
+
+# Mặc định giữ tương thích UA-DETRAC; có thể truyền dataset khác (vd Roboflow 6 lớp).
 DATA = ROOT / "data" / "ua-detrac"
-CLASS_NAMES = ["car", "bus", "truck", "van"]
+DEFAULT_CLASS_NAMES = ["car", "bus", "truck", "van"]
+CLASS_NAMES = list(DEFAULT_CLASS_NAMES)
 NUM_CLASSES = len(CLASS_NAMES)
 MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
+
+
+def _parse_simple_yaml_names(path: Path) -> list[str] | None:
+    """Đọc `names` từ data.yaml đơn giản (không phụ thuộc PyYAML)."""
+    names: dict[int, str] = {}
+    list_names: list[str] = []
+    in_names = False
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.rstrip()
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if not line.startswith(" ") and stripped.endswith(":"):
+            in_names = stripped == "names:"
+            continue
+        if not in_names:
+            continue
+        if stripped.startswith("- "):
+            list_names.append(stripped[2:].strip().strip("'\""))
+            continue
+        if ":" in stripped:
+            k, v = stripped.split(":", 1)
+            k = k.strip()
+            if k.isdigit():
+                names[int(k)] = v.strip().strip("'\"")
+    if names:
+        return [names[i] for i in sorted(names)]
+    return list_names or None
+
+
+def resolve_dataset(data: str | Path | None = None) -> tuple[Path, list[str]]:
+    """Trả về (data_dir, class_names) từ đường dẫn dataset hoặc data.yaml.
+
+    Hỗ trợ:
+    - None -> data/ua-detrac (mặc định cũ)
+    - đường dẫn tới thư mục dataset có images/labels và (tuỳ chọn) data.yaml
+    - đường dẫn tới data.yaml
+    """
+    if data is None:
+        data_dir = DATA
+    else:
+        data_dir = Path(data).expanduser()
+        if not data_dir.is_absolute():
+            # cho phép truyền tương đối từ cwd hoặc từ repo root
+            cand = (Path.cwd() / data_dir)
+            cand2 = (ROOT / data_dir)
+            if cand.exists():
+                data_dir = cand
+            elif cand2.exists():
+                data_dir = cand2
+            else:
+                data_dir = cand
+
+    names = list(DEFAULT_CLASS_NAMES)
+    if data_dir.is_file() and data_dir.suffix in {".yaml", ".yml"}:
+        yaml_path = data_dir
+        data_dir = yaml_path.parent
+        parsed = _parse_simple_yaml_names(yaml_path)
+        if parsed:
+            names = parsed
+        return data_dir, names
+
+    yaml_path = data_dir / "data.yaml"
+    if yaml_path.exists():
+        parsed = _parse_simple_yaml_names(yaml_path)
+        if parsed:
+            names = parsed
+    return data_dir, names
 
 
 # %% [markdown]
@@ -53,10 +124,19 @@ STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 class VehicleDataset(Dataset):
     """Đọc ảnh + nhãn YOLO, augment nhẹ (flip, màu, scale/pad/crop)."""
 
-    def __init__(self, split: str, imgsz: int = 640, augment: bool = False):
-        self.img_dir = DATA / "images" / split
-        self.lbl_dir = DATA / "labels" / split
-        self.paths = sorted(self.img_dir.glob("*.jpg"))
+    def __init__(self, split: str, imgsz: int = 640, augment: bool = False, data_dir: str | Path | None = None):
+        base = Path(data_dir) if data_dir is not None else DATA
+        # Hỗ trợ cả 2 layout: <base>/images/<split> (UA-DETRAC) và <base>/<split>/images (Roboflow)
+        img_candidates = [base / "images" / split, base / split / "images", base / split]
+        lbl_candidates = [base / "labels" / split, base / split / "labels", base / "labels"]
+        self.img_dir = next((p for p in img_candidates if p.exists()), img_candidates[0])
+        self.lbl_dir = next((p for p in lbl_candidates if p.exists()), lbl_candidates[0])
+        exts = {"*.jpg", "*.jpeg", "*.png", "*.bmp", "*.webp"}
+        paths = []
+        for ext in exts:
+            paths.extend(self.img_dir.glob(ext))
+            paths.extend(self.img_dir.glob(ext.upper()))
+        self.paths = sorted(set(paths))
         self.imgsz = imgsz
         self.augment = augment
 
@@ -458,9 +538,9 @@ def pr_curve(preds, gts, cls, iou_thr=0.5):
     return tp_c / npos, tp_c / np.maximum(tp_c + fp_c, 1e-9)
 
 
-def confusion_matrix(preds, gts, conf_thresh=0.25, iou_thr=0.5):
-    """Ma trận nhầm lẫn 5x5: 4 lớp + background (hàng GT, cột dự đoán)."""
-    n = NUM_CLASSES + 1
+def confusion_matrix(preds, gts, conf_thresh=0.25, iou_thr=0.5, num_classes: int | None = None):
+    """Ma trận nhầm lẫn (num_classes+1)x(num_classes+1): lớp + background."""
+    n = (NUM_CLASSES if num_classes is None else num_classes) + 1
     cm = np.zeros((n, n), dtype=np.int64)
     for img, (b, s, c) in enumerate(preds):
         gb, gl = gts[img]
@@ -479,19 +559,21 @@ def confusion_matrix(preds, gts, conf_thresh=0.25, iou_thr=0.5):
                 cm[gl[gi], c[k]] += 1
                 used[gi] = True
             else:
-                cm[NUM_CLASSES, c[k]] += 1
+                cm[n - 1, c[k]] += 1
         for gi in range(len(gb)):
             if not used[gi]:
-                cm[gl[gi], NUM_CLASSES] += 1
+                cm[gl[gi], n - 1] += 1
     return cm
 
 
-def evaluate(model, loader, device, conf_thresh=0.05, topk=100, iou_thrs=(0.5,)):
+def evaluate(model, loader, device, conf_thresh=0.05, topk=100, iou_thrs=(0.5,), class_names=None):
     """Trả về dict: mAP@50, mAP@50-95, P/R/F1 tại conf 0.25, AP từng lớp."""
+    names = list(CLASS_NAMES) if class_names is None else list(class_names)
+    num_classes = len(names)
     preds, gts = _collect_predictions(model, loader, device, conf_thresh, topk)
-    valid = [c for c in range(NUM_CLASSES) if any((lab == c).any() for _, lab in gts)]
+    valid = [c for c in range(num_classes) if any((lab == c).any() for _, lab in gts)]
 
-    aps = np.full((NUM_CLASSES, len(iou_thrs)), np.nan, dtype=np.float32)
+    aps = np.full((num_classes, len(iou_thrs)), np.nan, dtype=np.float32)
     for cls in valid:
         for ti, thr in enumerate(iou_thrs):
             aps[cls, ti] = _ap_for_class(preds, gts, cls, thr)
@@ -532,7 +614,7 @@ def evaluate(model, loader, device, conf_thresh=0.05, topk=100, iou_thrs=(0.5,))
         "precision": float(precision),
         "recall": float(recall),
         "f1": float(f1),
-        "ap_per_class": {CLASS_NAMES[c]: float(aps[c, 0]) for c in valid},
+        "ap_per_class": {names[c]: float(aps[c, 0]) for c in valid},
         "aps": aps,
         "preds": preds,
         "gts": gts,
@@ -557,6 +639,8 @@ def train_model(
     seed: int = 0,
     patience: int = 12,
     log_fn=print,
+    data: str | Path | None = None,
+    class_names: list[str] | None = None,
 ):
     random.seed(seed)
     np.random.seed(seed)
@@ -565,15 +649,20 @@ def train_model(
     if device is None:
         device = "cuda" if torch.cuda.is_available() else "cpu"
 
+    data_dir, names = resolve_dataset(data)
+    if class_names:
+        names = list(class_names)
+
     out_dir = Path(out_dir) if out_dir else ROOT / "outputs" / "custom" / name
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    train_ds = VehicleDataset("train", augment=True)
-    val_ds = VehicleDataset("val", augment=False)
+    train_ds = VehicleDataset("train", augment=True, data_dir=data_dir)
+    val_ds = VehicleDataset("val", augment=False, data_dir=data_dir)
     if len(train_ds) == 0:
         raise RuntimeError(
-            "Không thấy dữ liệu UA-DETRAC trong data/ua-detrac. "
-            "Chạy `python customnet/prepare_data.py` trước."
+            f"Không thấy dữ liệu trong {data_dir}. "
+            "Với UA-DETRAC chạy `python customnet/prepare_data.py`. "
+            "Với Roboflow chạy `make data && make split` rồi truyền --data data/<dataset>/data.yaml."
         )
     train_loader = DataLoader(
         train_ds, batch_size=batch_size, shuffle=True, num_workers=0,
@@ -584,9 +673,12 @@ def train_model(
         pin_memory=True, collate_fn=collate_fn,
     )
 
-    model = CustomDetector(width=width).to(device)
+    model = CustomDetector(num_classes=len(names), width=width).to(device)
     n_params = count_parameters(model)
-    log_fn(f"[{name}] tham số: {n_params:,} | train: {len(train_ds)} | val: {len(val_ds)}")
+    log_fn(
+        f"[{name}] tham số: {n_params:,} | classes: {len(names)} {names} | "
+        f"train: {len(train_ds)} | val: {len(val_ds)} | data: {data_dir}"
+    )
 
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs, eta_min=lr * 0.01)
@@ -619,7 +711,7 @@ def train_model(
         running /= max(n_batches, 1)
 
         # mAP@50 trên val để theo dõi; mAP@50-95 đầy đủ chỉ ở epoch cuối.
-        val = evaluate(model, val_loader, device, iou_thrs=(0.5,))
+        val = evaluate(model, val_loader, device, iou_thrs=(0.5,), class_names=names)
         dt = time.perf_counter() - t0
         row = {
             "epoch": epoch,
@@ -647,7 +739,9 @@ def train_model(
                     "width": list(width),
                     "epoch": epoch,
                     "val_mAP50": best_map,
-                    "names": CLASS_NAMES,
+                    "names": names,
+                    "num_classes": len(names),
+                    "data_dir": str(data_dir),
                 },
                 out_dir / "best.pt",
             )
@@ -662,7 +756,7 @@ def train_model(
     # Đánh giá đầy đủ checkpoint tốt nhất trên val
     ckpt = torch.load(out_dir / "best.pt", map_location=device, weights_only=False)
     model.load_state_dict(ckpt["model"])
-    val_full = evaluate(model, val_loader, device, iou_thrs=np.arange(0.5, 1.0, 0.05))
+    val_full = evaluate(model, val_loader, device, iou_thrs=np.arange(0.5, 1.0, 0.05), class_names=names)
 
     (out_dir / "history.json").write_text(json.dumps(history, indent=2), encoding="utf-8")
     meta = {
@@ -677,6 +771,9 @@ def train_model(
         "val_mAP50": val_full["mAP@50"],
         "val_mAP50-95": val_full["mAP@50-95"],
         "train_minutes": round((time.perf_counter() - t0) / 60, 2),
+        "data_dir": str(data_dir),
+        "class_names": names,
+        "num_classes": len(names),
     }
     (out_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     log_fn(
