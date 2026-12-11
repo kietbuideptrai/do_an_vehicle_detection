@@ -80,10 +80,19 @@ def read_results(path: Path) -> list[dict[str, float]]:
     return rows
 
 
+def decode_log_text(raw: bytes) -> str:
+    """Giải mã log: PowerShell `Tee-Object` trên Windows ghi UTF-16, Linux ghi UTF-8."""
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return raw.decode("utf-16", errors="ignore")
+    if len(raw) > 1 and raw[1] == 0:  # UTF-16LE không BOM (ký tự ASCII + byte 0)
+        return raw.decode("utf-16-le", errors="ignore")
+    return raw.decode("utf-8", errors="ignore")
+
+
 def clean_log(src: Path, dst: Path) -> bool:
     if not src.exists():
         return False
-    raw = src.read_bytes().decode("utf-8", errors="ignore")
+    raw = decode_log_text(src.read_bytes())
     lines = []
     for segment in raw.replace("\r", "\n").split("\n"):
         line = ANSI_RE.sub("", segment).rstrip()
