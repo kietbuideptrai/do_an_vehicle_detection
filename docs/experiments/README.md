@@ -24,3 +24,4 @@ Mục đích:
 | Lần train | Ghi chú |
 |---|---|
 | `vehicle_yolov8n` | YOLOv8n, 6 lớp Roboflow, xem `docs/experiments/vehicle_yolov8n/` |
+| `yolo11s_640` | YOLO11s (TN B), 6 lớp Roboflow, test mAP@50 0,774 — xem `docs/experiments/yolo11s_640/` |

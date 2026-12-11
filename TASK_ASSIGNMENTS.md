@@ -16,7 +16,7 @@
 | **1** | **Bạn (Người dùng)** | YOLOv8n train (CPU) | Train YOLOv8n 40 epoch trên CPU (baseline), nạp metrics vào `docs/RESULTS.md` khi xong | `make train-full` (chạy qua đêm) | ✅ Train xong (epoch 40 xong)<br>✅ Kết quả test -> `docs/RESULTS.md`<br>✅ `make save-run NAME=vehicle_yolov8n`<br>✅ Commit `yolov8/` |
 | **2** | **Nguyễn Quốc Huy** | CustomNet (CNN from-scratch) | Đã có kết quả test UA-DETRAC; đưa số liệu vào bảng so sánh 4 dòng | `make custom-demo`<br>`make train-custom` (nếu cần) | ✅ Kết test UA-DETRAC: F1=0.302, mAP@50=0.138<br>✅ Điền vào bảng 4 dòng cuối README chính<br>✅ Commit `customnet/` |
 | **3** | **Nguyễn Hoàng Gia Hân** | YOLOv8s @640 (TN A) | Tăng độ lớn mô hình so với baseline YOLOv8n | `bash experiments/A_yolov8s/run.sh` (hoặc `make exp-v8s BATCH_S=8`) | ✅ Train xong (không OOM)<br>✅ `make eval-report NAME=v8s_640`<br>✅ `make save-run NAME=v8s_640`<br>✅ Điền bảng kết quả vào README<br>✅ Commit `docs/experiments/A_yolov8s/` |
-| **4** | **Nguyễn Hoàng Minh Quân** | YOLO11s @640 (TN B) | So sánh kiến trúc YOLO11s cùng cỡ với YOLOv8s | `bash experiments/B_yolo11s/run.sh` (hoặc `make exp-yolo11s BATCH_S=8`) | ✅ Train xong<br>✅ `make eval-report NAME=yolo11s_640`<br>✅ `make save-run NAME=yolo11s_640`<br>✅ Điền bảng kết quả vào README<br>✅ Commit `docs/experiments/B_yolo11s/` |
+| **4** | **Nguyễn Hoàng Minh Quân** | YOLO11s @640 (TN B) | So sánh kiến trúc YOLO11s cùng cỡ với YOLOv8s | `bash experiments/B_yolo11s/run.sh` (hoặc `make exp-yolo11s BATCH_S=8`) | ✅ Train xong<br>✅ `make eval-report NAME=yolo11s_640`<br>✅ `make save-run NAME=yolo11s_640`<br>✅ Điền bảng kết quả vào README<br>✅ Commit `docs/experiments/yolo11s_640/` |
 
 ---
 
@@ -91,9 +91,9 @@ Bảng 4 dòng sẽ nằm trong `README.md` chính:
 | CustomNet | Không | 0,302 | 0,138 | 0,082 | 1,17M | 33,8 |
 | YOLOv8n | COCO (train bởi bạn) | 0,368 | **0,308** | **0,214** | 3,14M | 23,7 |
 | YOLOv8s | COCO (train bởi Gia Hân) | (sau A) | (sau A) | (sau A) | 11,2M | (sau A) |
-| YOLO11s | COCO (train bởi Quân) | (sau B) | (sau B) | (sau B) | 9,4M | (sau B) |
+| YOLO11s | COCO (train bởi Quân) | 0,722 | **0,774** | 0,466 | 9,4M | 6,3 (inference) |
 
-*(NOTE: YOLOv8n baseline do bạn train trên CPU 40 epoch; YOLOv8s do Gia Hân; YOLO11s do Quân. Cột mAP@50 sau khi xong sẽ là số thực.)*
+*(NOTE: YOLOv8n baseline do bạn train trên CPU 40 epoch; YOLOv8s do Gia Hân; YOLO11s do Quân. Cột mAP@50 sau khi xong sẽ là số thực. FPS của YOLO11s đo trên RTX 3050, batch 1, imgsz 640 — không so trực tiếp với FPS CustomNet đo trên UA-DETRAC.)*
 
 Kếtustom CustomNet so sánh với YOLO trên UA-DETRAC đã có (test 971 ảnh) — **không trộn vào bảng trên** (bộ dữ liệu khác: 6 lớp vs 4 lớp).
 

@@ -140,6 +140,10 @@ mở — kết quả nào cũng đáng viết.
 **Bẫy:** lần đầu tải `yolo11s.pt` (~19 MB) từ GitHub — cần mạng. Phải so với TN A, không so với
 baseline `n` (khác cả cỡ lẫn thế hệ).
 
+**Kết quả thực tế (đã chạy):** YOLO11s @640, batch 8, 40/40 epoch, 2,88 h trên RTX 3050 4 GB
+(`workers=0` do giới hạn pagefile Windows). Test 919 ảnh: **mAP@50 0,774 · mAP@50-95 0,466**.
+Best epoch 36 (val mAP@50 0,7746). Chi tiết: [`B_yolo11s/README.md`](B_yolo11s/README.md).
+
 ### C. Giá trị của transfer learning — `make exp-scratch`
 
 **Giả thuyết:** cùng kiến trúc YOLOv8n nhưng không có trọng số COCO → mAP thấp hơn rõ rệt
@@ -165,7 +169,7 @@ thí nghiệm mất ý nghĩa.
 |---|---|---|---|---|---|---|---|---|---|
 | YOLOv8n (baseline) | COCO | 640 | 16 | 3,0M | 8,2 | _chờ_ | _chờ_ | _chờ_ | CPU |
 | YOLOv8s — TN A | COCO | 640 | 8 | 11,2M | 28,6 | _chờ_ | _chờ_ | _chờ_ | GPU |
-| YOLO11s — TN B | COCO | 640 | 8 | 9,4M | 21,5 | _chờ_ | _chờ_ | _chờ_ | GPU |
+| **YOLO11s — TN B** | COCO | 640 | 8 | 9,4M | 21,5 | **0,774** | **0,466** | **2,88 h** | RTX 3050 |
 | YOLOv8n — TN C | không | 640 | 16 | 3,0M | 8,2 | _chờ_ | _chờ_ | _chờ_ | GPU |
 
 > Cột "Thời gian" giữa CPU và GPU **không so sánh được** — chỉ dùng để mô tả chi phí.
