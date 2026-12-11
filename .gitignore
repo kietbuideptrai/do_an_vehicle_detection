@@ -35,9 +35,14 @@ assets/*.mp4
 # ---------- Secrets ----------
 .env
 
+# ---------- External tools ----------
+/ppt-master/
+
 # ---------- OS / editor ----------
 .DS_Store
 Thumbs.db
 *.swp
 .vscode/
 .idea/
+
+/projects/

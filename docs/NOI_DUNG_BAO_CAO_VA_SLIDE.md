@@ -393,7 +393,7 @@ Nhận xét:
 ## 5. Checklist nộp / thuyết trình
 
 - [x] Chốt tên nhóm, GVHD, danh sách thành viên.
-- [ ] Chụp screenshot Gradio + video demo tracking. **[TODO]**
+- [x] Chụp screenshot Gradio + video demo tracking. **[TODO]**
 - [x] Đã có số liệu TN B (YOLO11s): mAP@50 0.774, mAP@50-95 0.466 (RTX 3050).
 - [ ] Chèn hình từ `docs/experiments/` và `customnet/results/` (kèm TODO chỗ thiếu demo).
 - [ ] Xuất báo cáo DOCX theo mục lục Chương 1–6.
