@@ -124,7 +124,8 @@ make test        # unit test
 | [`yolov8/WALKTHROUGH.md`](yolov8/WALKTHROUGH.md) | Xem tiến độ, hiểu loss/metric |
 | [`yolov8/MODEL_CHOICE.md`](yolov8/MODEL_CHOICE.md) | Vì sao YOLOv8n, các phương án khác |
 | [`docs/experiments/`](docs/experiments/) | Bằng chứng từng lần train (`make save-run`) |
-| [`docs/PRESENTATION.md`](docs/PRESENTATION.md) | Dàn ý slide + speaker notes |
+| [`docs/NOI_DUNG_BAO_CAO_VA_SLIDE.md`](docs/NOI_DUNG_BAO_CAO_VA_SLIDE.md) | Nội dung chuẩn cho báo cáo DOCX + slide (số liệu thật) |
+| [`docs/PRESENTATION.md`](docs/PRESENTATION.md) | ⚠️ Bản cũ — dàn ý slide + speaker notes (xem tài liệu mới ở trên) |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Quy trình làm việc nhóm |
 
 ## Nguồn dữ liệu

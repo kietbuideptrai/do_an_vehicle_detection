@@ -8,18 +8,20 @@ tags:
   - computer-vision
 aliases:
   - Slide outline Vehicle Detection
-status: draft
+status: deprecated
 ---
 
 # Chuẩn bị PPT — Nhận dạng phương tiện
 
-> [!warning] Bản nháp, đã cập nhật theo dataset thực tế
-> Dataset export ra **6 lớp** (có thêm `pickup-van`), không phải 5 — xem
-> [`DATA.md`](DATA.md). Số liệu chính thức dùng trong slide lấy từ
-> [`RESULTS.md`](RESULTS.md). Lệnh hiện hành: `make help`.
+> [!danger] BẢN CŨ — KHÔNG DÙNG ĐỂ TRÌNH BÀY
+> File này là dàn ý cũ, còn nhiều placeholder `{{...}}` và nội dung viết trước khi
+> train/test xong (có chỗ ghi "chưa có số liệu", "COCO fallback"). Nội dung chính
+> thức để làm báo cáo và slide đã chuyển sang
+> **[`NOI_DUNG_BAO_CAO_VA_SLIDE.md`](NOI_DUNG_BAO_CAO_VA_SLIDE.md)**; số liệu lấy từ
+> [`RESULTS.md`](RESULTS.md). Chỉ giữ file này để tham khảo speaker notes cũ.
 
-> [!info] Mục đích file này
-> Đây là bản thảo nội dung từng slide cho bài thuyết trình đồ án môn Máy học. Mỗi slide có: nội dung chính, gợi ý hình ảnh và speaker notes. Các ô `{{...}}` là chỗ cần điền số thật sau khi huấn luyện trên dataset Roboflow.
+> [!info] Mục đích file này (bản lịch sử)
+> Bản thảo nội dung từng slide cho bài thuyết trình đồ án môn Máy học. Mỗi slide có: nội dung chính, gợi ý hình ảnh và speaker notes. Các ô `{{...}}` là chỗ cần điền số thật sau khi huấn luyện trên dataset Roboflow — **đã bị thay thế bởi tài liệu mới ở trên**.
 
 ## Pitch 1 phút
 

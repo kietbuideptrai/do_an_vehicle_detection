@@ -210,6 +210,8 @@ Nhận xét:
 3. `make app` (mở Gradio).
 4. Upload ảnh/video, chỉnh conf/IoU, bật tracking.
 
+**Hình demo (cần bổ sung):** **[TODO: chèn screenshot Gradio — tab Ảnh/Webcam/Video, có bounding box + bảng đếm JSON/count]**. **[TODO: chèn screenshot/video/gif demo tracking (ByteTrack, hiển thị ID/đếm unique)]**.
+
 ### Chương 6. Kết luận và hướng phát triển
 
 **6.1. Kết luận**
@@ -347,7 +349,7 @@ Nhận xét:
   - Gradio: Ảnh/Webcam/Video.
   - Tracking ByteTrack: đếm xe không trùng ID.
   - Có thể chọn model, conf, IoU.
-- **Hình:** screenshot Gradio (ảnh + bảng JSON/count).
+- **Hình:** **[TODO: screenshot Gradio — tab Ảnh/Webcam/Video (box + bảng đếm JSON/count)]**; **[TODO: screenshot/video/gif demo tracking ByteTrack (ID + unique counts)]**.
 - **Lời nói:** Demo live 30–60s: upload ảnh → chỉnh conf → bật tracking video.
 
 ### Slide 14 — Hạn chế & bài học
@@ -389,9 +391,9 @@ Nhận xét:
 ## 5. Checklist nộp / thuyết trình
 
 - [ ] Chốt tên nhóm, GVHD, danh sách thành viên.
-- [ ] Chụp screenshot Gradio + video demo tracking.
+- [ ] Chụp screenshot Gradio + video demo tracking. **[TODO]**
 - [x] Đã có số liệu TN B (YOLO11s): mAP@50 0.774, mAP@50-95 0.466 (RTX 3050).
-- [ ] Chèn hình từ `docs/experiments/` và `customnet/results/`.
+- [ ] Chèn hình từ `docs/experiments/` và `customnet/results/` (kèm TODO chỗ thiếu demo).
 - [ ] Xuất báo cáo DOCX theo mục lục Chương 1–6.
 - [ ] Tạo PPT 15–16 slide theo mục 3.
-- [ ] Chuẩn bị demo local: `make doctor`, `make app`, `make track`.
+- [ ] Chuẩn bị demo local: `make doctor`, `make app`, `make track` (chuẩn bị sẵn ảnh/video demo để chèn).
