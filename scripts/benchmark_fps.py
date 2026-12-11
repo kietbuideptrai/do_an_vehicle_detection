@@ -71,6 +71,12 @@ def main() -> int:
     parser.add_argument("--batch", type=int, default=1)
     parser.add_argument("--n", type=int, default=200, help="Số ảnh đem đo (0 = toàn bộ)")
     parser.add_argument("--warmup", type=int, default=10)
+    parser.add_argument(
+        "--half",
+        action="store_true",
+        help="Chạy FP16 (giống AMP khi train/val) — nhanh hơn nhiều trên GPU laptop.",
+    )
+    parser.add_argument("--out", default=None, help="File JSON đầu ra (mặc định outputs/eval/<run>/fps.json)")
     args = parser.parse_args()
 
     data_yaml = CONFIG.find_data_yaml(args.data)
@@ -82,32 +88,43 @@ def main() -> int:
 
     print(f"Weights : {weights}")
     print(f"Data    : {data_yaml} ({args.split})")
-    print(f"Đo      : {len(images)} ảnh, batch {args.batch}, imgsz {args.imgsz}, device {args.device}")
+    print(
+        f"Đo      : {len(images)} ảnh, batch {args.batch}, imgsz {args.imgsz}, "
+        f"device {args.device}, half={args.half}"
+    )
     model = YOLO(weights)
 
     # Warmup: lần đầu tiên còn cấp phát bộ nhớ, không tính vào kết quả.
-    model.predict(
+    for _ in model.predict(
         source=[str(p) for p in images[: args.warmup]],
         imgsz=args.imgsz,
         device=args.device,
         batch=args.batch,
+        quantize=16 if args.half else None,
+        stream=True,
         verbose=False,
-    )
+    ):
+        pass
 
     measured = images[args.warmup :]
+    inference: list[float] = []
+    preprocess: list[float] = []
+    postprocess: list[float] = []
     start = time.perf_counter()
-    results = model.predict(
+    # stream=True: giải phóng từng Result, tránh giữ toàn bộ tensor trên GPU gây OOM.
+    for result in model.predict(
         source=[str(p) for p in measured],
         imgsz=args.imgsz,
         device=args.device,
         batch=args.batch,
+        quantize=16 if args.half else None,
+        stream=True,
         verbose=False,
-    )
+    ):
+        inference.append(float(result.speed["inference"]))
+        preprocess.append(float(result.speed["preprocess"]))
+        postprocess.append(float(result.speed["postprocess"]))
     wall = time.perf_counter() - start
-
-    inference = [float(r.speed["inference"]) for r in results]
-    preprocess = [float(r.speed["preprocess"]) for r in results]
-    postprocess = [float(r.speed["postprocess"]) for r in results]
     summary = {
         "weights": str(weights),
         "split": args.split,
@@ -115,6 +132,7 @@ def main() -> int:
         "batch": args.batch,
         "imgsz": args.imgsz,
         "device": args.device,
+        "half": args.half,
         "fps_end_to_end": round(len(measured) / wall, 2),
         "ms_per_image_end_to_end": round(wall / len(measured) * 1000, 2),
         "fps_inference": round(1000 / statistics.mean(inference), 2),
@@ -123,9 +141,12 @@ def main() -> int:
         "ms_postprocess": round(statistics.mean(postprocess), 2),
     }
 
-    out_dir = CONFIG.output_dir / "eval" / run_name
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out_path = out_dir / "fps.json"
+    out_path = (
+        Path(args.out).expanduser()
+        if args.out
+        else CONFIG.output_dir / "eval" / run_name / "fps.json"
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print("\n| Cách đo | FPS | ms/ảnh |")

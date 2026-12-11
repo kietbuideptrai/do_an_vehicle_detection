@@ -5,10 +5,11 @@
   "batch": 1,
   "imgsz": 640,
   "device": "0",
-  "fps_end_to_end": 6.06,
-  "ms_per_image_end_to_end": 165.14,
-  "fps_inference": 6.31,
-  "ms_inference": 158.41,
-  "ms_preprocess": 0.75,
-  "ms_postprocess": 1.17
+  "half": false,
+  "fps_end_to_end": 5.69,
+  "ms_per_image_end_to_end": 175.76,
+  "fps_inference": 5.99,
+  "ms_inference": 166.98,
+  "ms_preprocess": 0.8,
+  "ms_postprocess": 1.2
 }

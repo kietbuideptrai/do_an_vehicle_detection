@@ -65,7 +65,8 @@ Ba thí nghiệm song song, mỗi người đổi đúng một biến so với b
 | **YOLO11s — TN B** | COCO | 640 | 9,4M | **0,774** | **0,466** | **2,88 h (RTX 3050)** |
 | YOLOv8n — TN C (GPU) | không | 640 | 3,0M | _chờ_ | _chờ_ | _chờ_ |
 
-TN B (YOLO11s, test 919 ảnh / 5.584 instances): P 0,731 · R 0,714 · F1 0,722. Chi tiết theo lớp,
+TN B (YOLO11s, test 919 ảnh / 5.584 instances): P 0,731 · R 0,714 · F1 0,722. Tốc độ trên RTX 3050
+4 GB (batch 1, imgsz 640): 5,7 FPS end-to-end FP32, 17,2 FPS khi bật FP16. Chi tiết theo lớp,
 tham số, thời gian và nhận xét: [`experiments/B_yolo11s/README.md`](../experiments/B_yolo11s/README.md);
 bằng chứng thô: [`docs/experiments/yolo11s_640/`](experiments/yolo11s_640/). TN A (YOLOv8s) chưa có
 kết quả trong repo nên chưa so sánh trực tiếp được.

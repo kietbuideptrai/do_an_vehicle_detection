@@ -68,13 +68,23 @@
 
 ## Tốc độ (đo trên máy train)
 
-`python scripts/benchmark_fps.py --weights outputs/yolo11s_640/weights/best.pt --n 200 --warmup 10`
-— RTX 3050 Laptop 4 GB, batch 1, imgsz 640, 190 ảnh test:
+```bash
+python scripts/benchmark_fps.py --weights outputs/yolo11s_640/weights/best.pt --n 200 --warmup 10 --out docs/experiments/yolo11s_640/fps.json
+python scripts/benchmark_fps.py --weights outputs/yolo11s_640/weights/best.pt --n 200 --warmup 10 --half --out docs/experiments/yolo11s_640/fps_fp16_b1.json
+```
 
-| Cách đo | FPS | ms/ảnh |
-|---|---|---|
-| End-to-end (đọc + pre + infer + post) | 6,06 | 165,1 |
-| Chỉ inference | 6,31 | 158,4 |
+RTX 3050 Laptop 4 GB, batch 1, imgsz 640, 190 ảnh test:
+
+| Độ chính xác | Cách đo | FPS | ms/ảnh |
+|---|---|---|---|
+| FP32 | End-to-end (đọc + pre + infer + post) | 5,69 | 175,8 |
+| FP32 | Chỉ inference | 5,99 | 167,0 |
+| FP16 (`--half`) | End-to-end | **17,17** | **58,2** |
+| FP16 (`--half`) | Chỉ inference | **20,14** | **49,6** |
+
+FP16 nhanh gấp ~3 lần vì RTX 3050 có tensor core cho half; loss/mAP không đổi đáng kể khi chỉ
+đổi precision lúc suy luận (weights vẫn là FP32). Batch 8 cho kết quả gần như y hệt batch 1
+(18,4 FPS end-to-end, 54,2 ms/ảnh) — nút cổ chai nằm ở đọc/tiền xử lý ảnh trên CPU, không phải GPU.
 
 (FPS thấp hơn nhiều so với card desktop; số này dùng để so sánh tương đối trên cùng máy, không
 so với FPS của CustomNet/YOLO trên UA-DETRAC.)
@@ -91,6 +101,7 @@ so với FPS của CustomNet/YOLO trên UA-DETRAC.)
 | `val_batch*_pred.jpg` | dự đoán thực tế để kiểm tra bằng mắt |
 | `run.json` | metadata máy đọc: commit, phiên bản, checksum weights, best epoch |
 | `eval_test_*` | metric chính thức trên tập test (nếu đã chạy `make eval-report`) |
-| `fps.json` | FPS end-to-end và inference đo bằng `scripts/benchmark_fps.py` |
+| `fps.json` | FPS FP32 đo bằng `scripts/benchmark_fps.py` |
+| `fps_fp16_b1.json` | FPS FP16 (`--half`) đo bằng `scripts/benchmark_fps.py` |
 
 > Weights (`best.pt`, `last.pt`) không chép vào đây vì quá nặng; checksum nằm trong `run.json`.
