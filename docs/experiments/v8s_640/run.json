@@ -1,0 +1,94 @@
+{
+  "saved_at": "2026-12-11T02:14:30",
+  "run": "v8s_640",
+  "git_commit": "7553b05",
+  "git_dirty": true,
+  "log_source": "C:\\Users\\ACER\\Documents\\CODE\\ML\\do_an_vehicle_detection\\logs\\train_v8s_640.log",
+  "environment": {
+    "python": "3.12.16",
+    "torch": "2.14.1+cu126",
+    "ultralytics": "8.4.233",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "cuda_available": true
+  },
+  "epochs_done": 40,
+  "total_time_hours": 2.63,
+  "best_epoch": 34,
+  "best": {
+    "metrics/precision(B)": 0.6972,
+    "metrics/recall(B)": 0.7498,
+    "metrics/mAP50(B)": 0.7722,
+    "metrics/mAP50-95(B)": 0.4465
+  },
+  "weights": {
+    "best.pt": {
+      "size_mb": 21.48,
+      "sha256": "c807c009a70bb9d7e5de35dc96c0e0c6b171d68cf58eb50b370ac8f530ebaae0"
+    },
+    "last.pt": {
+      "size_mb": 21.48,
+      "sha256": "492edadfc57be29fdf49ac68b0ba58aaaf06278df3a287b9964cad8dee821f93"
+    }
+  },
+  "test": {
+    "weights": "outputs\\v8s_640\\weights\\best.pt",
+    "split": "test",
+    "imgsz": 640,
+    "precision": 0.7076,
+    "recall": 0.7362,
+    "f1": 0.7216,
+    "map50": 0.7726,
+    "map50_95": 0.4622,
+    "per_class": [
+      {
+        "class": "bus",
+        "precision": 0.7916,
+        "recall": 0.878,
+        "f1": 0.8326,
+        "map50": 0.9023,
+        "map50_95": 0.6118
+      },
+      {
+        "class": "car",
+        "precision": 0.6567,
+        "recall": 0.7461,
+        "f1": 0.6986,
+        "map50": 0.7559,
+        "map50_95": 0.3922
+      },
+      {
+        "class": "microbus",
+        "precision": 0.6546,
+        "recall": 0.7318,
+        "f1": 0.691,
+        "map50": 0.736,
+        "map50_95": 0.4557
+      },
+      {
+        "class": "motorbike",
+        "precision": 0.7303,
+        "recall": 0.6006,
+        "f1": 0.6591,
+        "map50": 0.7281,
+        "map50_95": 0.3153
+      },
+      {
+        "class": "pickup-van",
+        "precision": 0.6231,
+        "recall": 0.7057,
+        "f1": 0.6619,
+        "map50": 0.6984,
+        "map50_95": 0.4175
+      },
+      {
+        "class": "truck",
+        "precision": 0.7892,
+        "recall": 0.7548,
+        "f1": 0.7716,
+        "map50": 0.815,
+        "map50_95": 0.5807
+      }
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "weights": "outputs\\v8s_640\\weights\\best.pt",
+  "split": "test",
+  "imgsz": 640,
+  "precision": 0.7076,
+  "recall": 0.7362,
+  "f1": 0.7216,
+  "map50": 0.7726,
+  "map50_95": 0.4622,
+  "per_class": [
+    {
+      "class": "bus",
+      "precision": 0.7916,
+      "recall": 0.878,
+      "f1": 0.8326,
+      "map50": 0.9023,
+      "map50_95": 0.6118
+    },
+    {
+      "class": "car",
+      "precision": 0.6567,
+      "recall": 0.7461,
+      "f1": 0.6986,
+      "map50": 0.7559,
+      "map50_95": 0.3922
+    },
+    {
+      "class": "microbus",
+      "precision": 0.6546,
+      "recall": 0.7318,
+      "f1": 0.691,
+      "map50": 0.736,
+      "map50_95": 0.4557
+    },
+    {
+      "class": "motorbike",
+      "precision": 0.7303,
+      "recall": 0.6006,
+      "f1": 0.6591,
+      "map50": 0.7281,
+      "map50_95": 0.3153
+    },
+    {
+      "class": "pickup-van",
+      "precision": 0.6231,
+      "recall": 0.7057,
+      "f1": 0.6619,
+      "map50": 0.6984,
+      "map50_95": 0.4175
+    },
+    {
+      "class": "truck",
+      "precision": 0.7892,
+      "recall": 0.7548,
+      "f1": 0.7716,
+      "map50": 0.815,
+      "map50_95": 0.5807
+    }
+  ]
+}

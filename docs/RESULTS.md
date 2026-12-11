@@ -61,11 +61,28 @@ Ba thí nghiệm song song, mỗi người đổi đúng một biến so với b
 | Mô hình | Pretrained | imgsz | Tham số | mAP@50 | mAP@50-95 | Thời gian |
 |---|---|---|---|---|---|---|
 | YOLOv8n (baseline, CPU) | COCO | 640 | 3,0M | _chờ_ | _chờ_ | _chờ_ |
-| YOLOv8s — TN A | COCO | 640 | 11,2M | _chờ_ | _chờ_ | _chờ_ |
+| YOLOv8s — TN A | COCO | 640 | 11,2M | **0.773** | 0.462 | 2,63 h (RTX 2050 4 GB) |
 | YOLO11s — TN B | COCO | 640 | 9,4M | _chờ_ | _chờ_ | _chờ_ |
 | YOLOv8n — TN C (GPU) | không | 640 | 3,0M | _chờ_ | _chờ_ | _chờ_ |
 
 Sau khi có đủ weights: `make eval-runs` chạy eval test + lưu bằng chứng cho cả 4 lần train.
+
+### YOLOv8s — TN A (Roboflow 6 lớp)
+
+Train 40 epoch, batch 8, `imgsz=640`, patience 15, seed 0, RTX 2050 4 GB. Không dừng sớm;
+epoch tốt nhất **34** (mAP@50 = 0.7722). Bằng chứng đầy đủ: [`experiments/v8s_640/`](experiments/v8s_640/).
+
+| Lớp | Precision | Recall | F1 | mAP@50 | mAP@50-95 |
+|---|---|---|---|---|---|
+| **all** | 0.708 | 0.736 | 0.722 | **0.773** | 0.462 |
+| bus | 0.792 | 0.878 | 0.833 | 0.902 | 0.612 |
+| car | 0.657 | 0.746 | 0.699 | 0.756 | 0.392 |
+| microbus | 0.655 | 0.732 | 0.691 | 0.736 | 0.456 |
+| motorbike | 0.730 | 0.601 | 0.659 | 0.728 | 0.315 |
+| pickup-van | 0.623 | 0.706 | 0.662 | 0.698 | 0.417 |
+| truck | 0.789 | 0.755 | 0.772 | 0.815 | 0.581 |
+
+`motorbike` có recall thấp nhất (0.601) — xe máy nhỏ/che khuất; `bus` và `truck` học tốt nhất.
 
 ## 2. CustomNet vs YOLO — UA-DETRAC (4 lớp)
 

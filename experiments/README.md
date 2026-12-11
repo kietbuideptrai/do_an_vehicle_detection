@@ -164,7 +164,7 @@ thí nghiệm mất ý nghĩa.
 | Mô hình | Pretrained | imgsz | Batch | Tham số | GFLOPs | mAP@50 | mAP@50-95 | Thời gian | Máy |
 |---|---|---|---|---|---|---|---|---|---|
 | YOLOv8n (baseline) | COCO | 640 | 16 | 3,0M | 8,2 | _chờ_ | _chờ_ | _chờ_ | CPU |
-| YOLOv8s — TN A | COCO | 640 | 8 | 11,2M | 28,6 | _chờ_ | _chờ_ | _chờ_ | GPU |
+| YOLOv8s — TN A | COCO | 640 | 8 | 11,2M | 28,6 | **0.773** | 0.462 | 2,63 h | RTX 2050 4 GB |
 | YOLO11s — TN B | COCO | 640 | 8 | 9,4M | 21,5 | _chờ_ | _chờ_ | _chờ_ | GPU |
 | YOLOv8n — TN C | không | 640 | 16 | 3,0M | 8,2 | _chờ_ | _chờ_ | _chờ_ | GPU |
 
