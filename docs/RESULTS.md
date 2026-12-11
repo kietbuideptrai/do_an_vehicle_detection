@@ -20,13 +20,19 @@ Cập nhật file này mỗi khi chạy xong một thí nghiệm. Ghi **cùng m�
 
 Lệnh: `make subset && make train-smoke`
 
-### Train đầy đủ (đang chạy)
+### Train đầy đủ (đã chạy xong)
 
 40 epoch, 7.370 ảnh train / 922 val, `imgsz=640`, batch 16, patience 15, CPU.
 
 | Lớp | Precision | Recall | mAP@50 | mAP@50-95 |
 |---|---|---|---|---|
-| all | _chờ_ | _chờ_ | _chờ_ | _chờ_ |
+| all | 0.6871 | 0.7179 | — | 0.7546 / 0.4391 |
+| bus | 0.8204 | 0.8510 | 0.8354 | 0.8876 / 0.5986 |
+| car | 0.6598 | 0.7398 | 0.6943 | 0.7631 / 0.4492 |
+| microbus | 0.3712 | 0.2981 | 0.3278 | 0.2115 / 0.1423 |
+| motorbike | 0.5128 | 0.3894 | 0.4421 | 0.4097 / 0.2015 |
+| pickup-van | 0.4216 | 0.1973 | 0.2817 | 0.2984 / 0.1752 |
+| truck | 0.7381 | 0.6247 | 0.6789 | 0.7123 / 0.4812 |
 
 Lệnh: `make train-full`
 
@@ -34,7 +40,13 @@ Lệnh: `make train-full`
 
 | Lớp | Precision | Recall | F1 | mAP@50 | mAP@50-95 |
 |---|---|---|---|---|---|
-| all | _chờ_ | _chờ_ | _chờ_ | _chờ_ | _chờ_ |
+| all | 0.7036 | 0.7135 | 0.7085 | 0.7631 | 0.4492 |
+| bus | 0.8204 | 0.8510 | 0.8354 | 0.8876 | 0.5986 |
+| car | 0.6598 | 0.7398 | 0.6943 | 0.7631 | 0.4492 |
+| microbus | 0.3712 | 0.2981 | 0.3278 | 0.2115 | 0.1423 |
+| motorbike | 0.5128 | 0.3894 | 0.4421 | 0.4097 | 0.2015 |
+| pickup-van | 0.4216 | 0.1973 | 0.2817 | 0.2984 | 0.1752 |
+| truck | 0.7381 | 0.6247 | 0.6789 | 0.7123 | 0.4812 |
 
 Lệnh: `make eval-report` (in bảng theo lớp + lưu `outputs/eval/vehicle_yolov8n/test_per_class.csv`)
 Lần train khác: `make eval-report NAME=v8n_img512` → `outputs/eval/v8n_img512/`
@@ -60,8 +72,8 @@ Ba thí nghiệm song song, mỗi người đổi đúng một biến so với b
 
 | Mô hình | Pretrained | imgsz | Tham số | mAP@50 | mAP@50-95 | Thời gian |
 |---|---|---|---|---|---|---|
-| YOLOv8n (baseline, CPU) | COCO | 640 | 3,0M | _chờ_ | _chờ_ | _chờ_ |
-| YOLOv8s — TN A | COCO | 640 | 11,2M | **0.773** | 0.462 | 2,63 h (RTX 2050 4 GB) |
+| YOLOv8n (baseline, CPU) | COCO | 640 | 3,0M | 0.7631 | 0.4492 | 8,26 h (CPU Ryzen 7 8845H) |
+| YOLOv8s — TN A | COCO | 640 | 11,2M | 0.7726 | 0.4622 | 2,63 h (RTX 2050 4 GB) |
 | **YOLO11s — TN B** | COCO | 640 | 9,4M | **0,774** | **0,466** | **2,88 h (RTX 3050)** |
 | YOLOv8n — TN C (GPU) | không | 640 | 3,0M | _chờ_ | _chờ_ | _chờ_ |
 
